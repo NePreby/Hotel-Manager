@@ -43,7 +43,7 @@ class Auth extends Controller {
                 }
 
                 Session::loginUser($user);
-                Session::setFlash('success', 'Chào mừng ' . htmlspecialchars($user['full_name']) . ' đã trở lại với AuraStay!');
+                Session::setFlash('success', 'Chào mừng ' . htmlspecialchars($user['full_name']) . ' đã trở lại với Hotel Manager!');
 
                 if ($user['role'] === 'admin' || $user['role'] === 'staff') {
                     $this->redirect('dashboard');
@@ -57,7 +57,7 @@ class Auth extends Controller {
         }
 
         $this->view('LoginView', [
-            'pageTitle' => 'Đăng nhập | AuraStay Hotels & Resorts'
+            'pageTitle' => 'Đăng nhập | Hotel Manager'
         ]);
     }
 
@@ -102,12 +102,12 @@ class Auth extends Controller {
             $newUser = $userModel->findById($userId);
             Session::loginUser($newUser);
 
-            Session::setFlash('success', 'Chúc mừng quý khách đã gia nhập câu lạc bộ thành viên AuraStay Club!');
+            Session::setFlash('success', 'Chúc mừng quý khách đã gia nhập câu lạc bộ thành viên Hotel Manager Club!');
             $this->redirect('profile');
         }
 
         $this->view('RegisterView', [
-            'pageTitle' => 'Đăng ký Hội viên | AuraStay Hotels & Resorts'
+            'pageTitle' => 'Đăng ký Hội viên | Hotel Manager'
         ]);
     }
 

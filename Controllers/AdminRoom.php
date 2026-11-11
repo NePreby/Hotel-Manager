@@ -29,7 +29,7 @@ class AdminRoom extends Controller {
         $hotels = $hotelModel->getAll();
 
         $this->view('AdminRoomView', [
-            'pageTitle' => 'Sơ đồ Buồng phòng & Quản lý Phòng | AuraStay Admin',
+            'pageTitle' => 'Sơ đồ Buồng phòng & Quản lý Phòng | Hotel Manager Admin',
             'rooms'     => $rooms,
             'roomTypes' => $roomTypes,
             'hotels'    => $hotels

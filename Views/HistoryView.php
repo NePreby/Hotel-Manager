@@ -95,7 +95,7 @@ require_once __DIR__ . '/Layout/ClientHeader.php';
                             <?= htmlspecialchars($b['room_type_name'] ?? 'Phòng Khách Sạn') ?>
                         </h3>
                         <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 12px;">
-                            <?= htmlspecialchars($b['hotel_name'] ?? 'Khu nghỉ dưỡng AuraStay') ?>
+                            <?= htmlspecialchars($b['hotel_name'] ?? 'Khu nghỉ dưỡng Hotel Manager') ?>
                             <?php if (!empty($b['room_number'])): ?>
                                 &bull; <strong>Số phòng: <?= htmlspecialchars($b['room_number']) ?></strong>
                             <?php endif; ?>

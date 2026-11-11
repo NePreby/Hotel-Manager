@@ -34,7 +34,7 @@ class Payment extends Controller {
             $this->redirect("payment/result?code={$bookingCode}&status=success");
         }
 
-        $orderInfo = "Thanh toán đặt phòng AuraStay - Mã: {$booking['booking_code']}";
+        $orderInfo = "Thanh toán đặt phòng Hotel Manager - Mã: {$booking['booking_code']}";
         $paymentUrl = VNPay::createPaymentUrl(
             $booking['booking_code'], 
             (float)$booking['total_amount'], 
@@ -82,7 +82,7 @@ class Payment extends Controller {
             }
 
             $this->view('PaymentResultView', [
-                'pageTitle'    => 'Thanh toán Thành công | AuraStay Hotels & Resorts',
+                'pageTitle'    => 'Thanh toán Thành công | Hotel Manager',
                 'isSuccess'    => true,
                 'booking'      => $booking,
                 'message'      => VNPay::getResponseMessage($vnp_ResponseCode),
@@ -106,7 +106,7 @@ class Payment extends Controller {
             }
 
             $this->view('PaymentResultView', [
-                'pageTitle'    => 'Thanh toán Thất bại | AuraStay Hotels & Resorts',
+                'pageTitle'    => 'Thanh toán Thất bại | Hotel Manager',
                 'isSuccess'    => false,
                 'booking'      => $booking,
                 'message'      => VNPay::getResponseMessage($vnp_ResponseCode ?: '99'),
@@ -128,7 +128,7 @@ class Payment extends Controller {
         $booking = $bookingModel->getByCode($bookingCode);
 
         $this->view('PaymentResultView', [
-            'pageTitle'    => 'Xác nhận Đặt phòng | AuraStay',
+            'pageTitle'    => 'Xác nhận Đặt phòng | Hotel Manager',
             'isSuccess'    => ($status === 'success'),
             'booking'      => $booking,
             'message'      => ($status === 'success') 

@@ -23,7 +23,7 @@ class AdminUser extends Controller {
         $users = $userModel->getAllUsers($role);
 
         $this->view('AdminUserView', [
-            'pageTitle'   => 'Quản lý Tài khoản & Phân quyền | AuraStay Admin',
+            'pageTitle'   => 'Quản lý Tài khoản & Phân quyền | Hotel Manager Admin',
             'users'       => $users,
             'currentRole' => $role
         ]);

@@ -28,7 +28,7 @@ class Profile extends Controller {
         $bookings = $bookingModel->getByUserId((int)$user['id']);
 
         $this->view('HistoryView', [
-            'pageTitle' => 'Hồ sơ & Lịch sử Đặt phòng | AuraStay Club',
+            'pageTitle' => 'Hồ sơ & Lịch sử Đặt phòng | Hotel Manager',
             'user'      => $user,
             'bookings'  => $bookings
         ]);

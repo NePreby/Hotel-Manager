@@ -22,7 +22,7 @@ class AdminReview extends Controller {
         $reviews = $reviewModel->getAllForAdmin();
 
         $this->view('AdminReviewView', [
-            'pageTitle' => 'Kiểm duyệt Đánh giá | AuraStay Admin',
+            'pageTitle' => 'Kiểm duyệt Đánh giá | Hotel Manager Admin',
             'reviews'   => $reviews
         ]);
     }

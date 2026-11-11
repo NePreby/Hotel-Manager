@@ -14,7 +14,7 @@ require_once __DIR__ . '/Layout/ClientHeader.php';
             <span class="badge badge-success" style="margin-bottom: 12px;">Giao Dịch Thành Công</span>
             <h1 style="font-size: 32px; color: var(--primary); margin-bottom: 12px;">Xác Nhận Đặt Phòng Thành Công!</h1>
             <p style="color: var(--text-muted); font-size: 15px; margin-bottom: 32px;">
-                Cảm ơn quý khách đã tin tưởng lựa chọn AuraStay Hotels &amp; Resorts. Chúng tôi rất hân hạnh được chào đón quý khách.
+                Cảm ơn quý khách đã tin tưởng lựa chọn Hotel Manager. Chúng tôi rất hân hạnh được chào đón quý khách.
             </p>
 
             <div style="background: var(--surface-dim); border-radius: var(--radius-md); padding: 24px; text-align: left; margin-bottom: 32px; font-size: 14px; display: flex; flex-direction: column; gap: 12px;">

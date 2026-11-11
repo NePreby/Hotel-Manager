@@ -32,7 +32,7 @@ class Room extends Controller {
         $hotels = $hotelModel->getAll();
 
         $this->view('RoomListView', [
-            'pageTitle' => 'Danh sách Biệt thự & Phòng nghỉ | AuraStay',
+            'pageTitle' => 'Danh sách Biệt thự & Phòng nghỉ | Hotel Manager',
             'rooms'     => $rooms,
             'hotels'    => $hotels,
             'filters'   => $filters
@@ -61,13 +61,21 @@ class Room extends Controller {
         $amenities = $roomTypeModel->getAmenities($id);
         $reviews = $reviewModel->getApprovedByRoomType($id);
 
-        // Mặc định ngày nhận phòng là ngày mai, trả phòng sau 2 đêm
-        $checkIn = $_GET['check_in'] ?? date('Y-m-d', strtotime('+1 day'));
-        $checkOut = $_GET['check_out'] ?? date('Y-m-d', strtotime('+3 days'));
+        // Ràng buộc: ngày nhận phòng phải > ngày hiện tại, ngày trả phải >= ngày nhận
+        $today = date('Y-m-d');
+        $checkIn = $_GET['check_in'] ?? '';
+        if (empty($checkIn) || $checkIn <= $today) {
+            $checkIn = date('Y-m-d', strtotime('+1 day'));
+        }
+        $checkOut = $_GET['check_out'] ?? '';
+        if (empty($checkOut) || $checkOut < $checkIn) {
+            $checkOut = date('Y-m-d', strtotime($checkIn . ' + 1 day'));
+        }
+
         $availableCount = $roomModel->countAvailableRooms($id, $checkIn, $checkOut);
 
         $this->view('RoomDetailView', [
-            'pageTitle'      => $room['name'] . ' | AuraStay Hotels & Resorts',
+            'pageTitle'      => $room['name'] . ' | Hotel Manager',
             'room'           => $room,
             'images'         => $images,
             'amenities'      => $amenities,

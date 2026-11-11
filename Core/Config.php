@@ -1,6 +1,6 @@
 <?php
 // ==============================================================
-// CORE CONFIG: CẤU HÌNH HỆ THỐNG AURASTAY
+// CORE CONFIG: CẤU HÌNH HỆ THỐNG HOTEL MANAGER
 // ==============================================================
 
 namespace Core;
@@ -14,8 +14,8 @@ class Config {
     public const DB_CHARSET = 'utf8mb4';
 
     // 2. Cấu hình Ứng dụng
-    public const APP_NAME = 'AuraStay Hotels & Resorts';
-    public const APP_SLOGAN = 'Nơi kỳ nghỉ thượng lưu mở lối cho những trải nghiệm bất tận';
+    public const APP_NAME = 'Hotel Manager';
+    public const APP_SLOGAN = 'Hệ thống Quản lý & Đặt phòng Khách sạn Hàng đầu';
     
     // Tự động nhận diện Base URL (ví dụ: http://localhost/website hotel manager/)
     public static function getBaseUrl(): string {

@@ -7,7 +7,7 @@ $baseUrl = Config::getBaseUrl();
             <div class="footer-grid">
                 <div class="footer-brand">
                     <div class="brand-logo">
-                        <span class="brand-name" style="color: #FFFFFF;">Aura<span style="color: var(--secondary);">Stay</span></span>
+                        <span class="brand-name" style="color: #FFFFFF;">Hotel <span style="color: var(--secondary);">Manager</span></span>
                         <span class="brand-tagline">Hotels &amp; Resorts</span>
                     </div>
                     <p>Hệ thống khách sạn và khu nghỉ dưỡng thượng lưu độc bản. Nơi kỳ nghỉ thượng lưu mở lối cho những trải nghiệm bất tận.</p>
@@ -42,7 +42,7 @@ $baseUrl = Config::getBaseUrl();
             </div>
 
             <div class="footer-bottom">
-                <p>&copy; <?= date('Y') ?> AuraStay Hotels &amp; Resorts. Bảo lưu mọi quyền.</p>
+                <p>&copy; <?= date('Y') ?> Hotel Manager. Bảo lưu mọi quyền.</p>
                 <p>Thanh toán bảo mật chuẩn quốc tế PCI-DSS &amp; Cổng thanh toán trực tuyến VNPay.</p>
             </div>
         </div>

@@ -26,7 +26,7 @@ class AdminReport extends Controller {
         $recentPayments = $paymentModel->getRecentPayments(20);
 
         $this->view('AdminReportView', [
-            'pageTitle'      => 'Báo cáo Doanh thu & Tỷ lệ Sử dụng Phòng | AuraStay Admin',
+            'pageTitle'      => 'Báo cáo Doanh thu & Tỷ lệ Sử dụng Phòng | Hotel Manager Admin',
             'stats'          => $stats,
             'monthlyRevenue' => $monthlyRevenue,
             'recentPayments' => $recentPayments

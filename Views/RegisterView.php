@@ -15,7 +15,7 @@ require_once __DIR__ . '/Layout/ClientHeader.php';
                 Đặc quyền cá nhân hóa cho từng chuyến hành trình.
             </h2>
             <p style="color: rgba(255,255,255,0.85); font-size: 15px; line-height: 1.8;">
-                Trở thành hội viên AuraStay Club để nhận ngay ưu đãi nâng hạng phòng, quyền ưu tiên nhận phòng sớm và tích lũy điểm thưởng đổi các đêm nghỉ miễn phí trên toàn hệ thống.
+                Trở thành hội viên Hotel Manager Club để nhận ngay ưu đãi nâng hạng phòng, quyền ưu tiên nhận phòng sớm và tích lũy điểm thưởng đổi các đêm nghỉ miễn phí trên toàn hệ thống.
             </p>
         </div>
         <div style="position: relative; z-index: 2; font-size: 12px; color: rgba(255,255,255,0.6);">
@@ -68,7 +68,7 @@ require_once __DIR__ . '/Layout/ClientHeader.php';
                 <div class="form-group" style="display: flex; align-items: flex-start; gap: 8px;">
                     <input type="checkbox" id="terms" required style="margin-top: 4px; accent-color: var(--secondary);">
                     <label for="terms" style="font-size: 13px; color: var(--text-muted); line-height: 1.4;">
-                        Tôi đồng ý với Điều khoản dịch vụ và Chính sách bảo mật của AuraStay.
+                        Tôi đồng ý với Điều khoản dịch vụ và Chính sách bảo mật của Hotel Manager.
                     </label>
                 </div>
 

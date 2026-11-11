@@ -18,7 +18,7 @@ class Home extends Controller {
         $featuredRooms = $roomTypeModel->getAllWithFilter();
 
         $this->view('HomeView', [
-            'pageTitle'     => 'AuraStay Hotels & Resorts | Kỳ nghỉ Thượng lưu & Riêng tư',
+            'pageTitle'     => 'Hotel Manager | Hệ thống Quản lý & Đặt phòng Khách sạn',
             'hotels'        => $hotels,
             'featuredRooms' => array_slice($featuredRooms, 0, 6)
         ]);

@@ -18,11 +18,22 @@ class Booking extends Controller {
      */
     public function index(): void {
         $roomTypeId = (int)($_GET['room_type_id'] ?? 0);
+        $today = date('Y-m-d');
         $checkIn = $_GET['check_in'] ?? date('Y-m-d', strtotime('+1 day'));
         $checkOut = $_GET['check_out'] ?? date('Y-m-d', strtotime('+3 days'));
 
         if ($roomTypeId <= 0) {
             $this->redirect('room');
+        }
+
+        // Kiểm tra ràng buộc ngày nhận và trả phòng
+        if ($checkIn <= $today) {
+            Session::setFlash('error', 'Ngày nhận phòng phải sau ngày hiện tại (tối thiểu từ ngày mai).');
+            $this->redirect("room/detail/{$roomTypeId}");
+        }
+        if ($checkOut < $checkIn) {
+            Session::setFlash('error', 'Ngày trả phòng phải lớn hơn hoặc bằng ngày nhận phòng.');
+            $this->redirect("room/detail/{$roomTypeId}");
         }
 
         $roomTypeModel = new RoomTypeModel();
@@ -46,7 +57,7 @@ class Booking extends Controller {
         $user = Session::user();
 
         $this->view('BookingView', [
-            'pageTitle'   => 'Xác nhận Đặt phòng | AuraStay Hotels & Resorts',
+            'pageTitle'   => 'Xác nhận Đặt phòng | Hotel Manager',
             'room'        => $room,
             'checkIn'     => $checkIn,
             'checkOut'    => $checkOut,
@@ -75,6 +86,17 @@ class Booking extends Controller {
 
         if (empty($customerName) || empty($customerEmail) || empty($customerPhone) || empty($checkIn) || empty($checkOut)) {
             Session::setFlash('error', 'Vui lòng điền đầy đủ các thông tin cá nhân và thời gian nhận/trả phòng.');
+            $this->redirect("booking?room_type_id={$roomTypeId}&check_in={$checkIn}&check_out={$checkOut}");
+        }
+
+        // Ràng buộc thời gian nhận & trả phòng
+        $today = date('Y-m-d');
+        if ($checkIn <= $today) {
+            Session::setFlash('error', 'Ngày nhận phòng phải sau ngày hiện tại (tối thiểu từ ngày mai).');
+            $this->redirect("booking?room_type_id={$roomTypeId}&check_in={$checkIn}&check_out={$checkOut}");
+        }
+        if ($checkOut < $checkIn) {
+            Session::setFlash('error', 'Ngày trả phòng phải lớn hơn hoặc bằng ngày nhận phòng.');
             $this->redirect("booking?room_type_id={$roomTypeId}&check_in={$checkIn}&check_out={$checkOut}");
         }
 

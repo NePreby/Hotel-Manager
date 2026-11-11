@@ -3,15 +3,6 @@ use Core\Helper;
 use Core\Config;
 $baseUrl = Config::getBaseUrl();
 require_once __DIR__ . '/Layout/ClientHeader.php';
-
-// Phân loại vùng miền cho các khách sạn
-function getHotelRegion(string $city): string {
-    $north = ['Hà Nội', 'Lào Cai', 'Quảng Ninh', 'Ninh Bình', 'Hòa Bình', 'Hải Phòng'];
-    $central = ['Đà Nẵng', 'Quảng Nam', 'Khánh Hòa', 'Thừa Thiên Huế', 'Bình Định', 'Phú Yên', 'Bình Thuận'];
-    if (in_array($city, $north)) return 'north';
-    if (in_array($city, $central)) return 'central';
-    return 'south';
-}
 ?>
 
 <!-- HERO BANNER -->
@@ -27,9 +18,9 @@ function getHotelRegion(string $city): string {
             <div class="search-field">
                 <label class="search-label">Điểm Đến / Khách Sạn</label>
                 <select name="city" class="search-input">
-                    <option value="">Tất cả 20 điểm đến toàn quốc</option>
+                    <option value="">Tất cả điểm đến (20 Khách sạn)</option>
                     <?php 
-                    $cities = !empty($hotels) ? array_unique(array_column($hotels, 'city')) : [];
+                    $cities = !empty($hotels) ? array_unique(array_column($hotels, 'city')) : ['Đà Nẵng', 'Kiên Giang', 'Lào Cai', 'Hà Nội', 'TP. Hồ Chí Minh', 'Khánh Hòa', 'Quảng Nam', 'Quảng Ninh', 'Lâm Đồng', 'Ninh Bình', 'Thừa Thiên Huế', 'Bình Định', 'Bà Rịa - Vũng Tàu', 'Bình Thuận', 'Phú Yên', 'Hòa Bình', 'Hải Phòng', 'Cần Thơ', 'Đắk Lắk'];
                     sort($cities);
                     foreach ($cities as $city): 
                     ?>
@@ -40,16 +31,16 @@ function getHotelRegion(string $city): string {
 
             <div class="search-field">
                 <label class="search-label">Ngày Nhận Phòng</label>
-                <input type="date" name="check_in" id="search_check_in" class="search-input" value="<?= date('Y-m-d', strtotime('+1 day')) ?>">
+                <input type="date" name="check_in" id="home_check_in" class="search-input" min="<?= date('Y-m-d', strtotime('+1 day')) ?>" value="<?= date('Y-m-d', strtotime('+1 day')) ?>" required>
             </div>
 
             <div class="search-field">
                 <label class="search-label">Ngày Trả Phòng</label>
-                <input type="date" name="check_out" id="search_check_out" class="search-input" value="<?= date('Y-m-d', strtotime('+3 days')) ?>">
+                <input type="date" name="check_out" id="home_check_out" class="search-input" min="<?= date('Y-m-d', strtotime('+1 day')) ?>" value="<?= date('Y-m-d', strtotime('+3 days')) ?>" required>
             </div>
 
             <div class="search-field">
-                <label class="search-label">Số Lượng Khách</label>
+                <label class="search-label">Số Khách</label>
                 <select name="guests" class="search-input">
                     <option value="2">2 Khách (Tiêu chuẩn)</option>
                     <option value="1">1 Khách</option>
@@ -68,14 +59,14 @@ function getHotelRegion(string $city): string {
 <section class="container">
     <div class="section-header">
         <span class="section-subtitle">Bộ Sưu Tập Biệt Thự &amp; Buồng Phòng</span>
-        <h2 class="section-title">Không Gian Nghỉ Dưỡng Thượng Lưu</h2>
+        <h2 class="section-title">Không Gian Nghỉ Dưỡng Sang Trọng</h2>
     </div>
 
     <div class="room-grid">
         <?php foreach ($featuredRooms as $room): ?>
             <div class="stay-card">
                 <div class="stay-card-media">
-                    <img src="<?= htmlspecialchars($room['primary_image']) ?>" alt="<?= htmlspecialchars($room['name']) ?>" class="stay-card-img" loading="lazy">
+                    <img src="<?= htmlspecialchars($room['primary_image']) ?>" alt="<?= htmlspecialchars($room['name']) ?>" class="stay-card-img">
                     <span class="stay-card-badge"><?= htmlspecialchars($room['hotel_city']) ?></span>
                 </div>
                 <div class="stay-card-body">
@@ -99,34 +90,18 @@ function getHotelRegion(string $city): string {
             </div>
         <?php endforeach; ?>
     </div>
-
-    <div style="text-align: center; margin-bottom: 60px;">
-        <a href="<?= $baseUrl ?>room" class="btn btn-primary" style="padding: 14px 36px;">
-            Xem Toàn Bộ Buồng Phòng &rarr;
-        </a>
-    </div>
 </section>
 
-<!-- BỘ SƯU TẬP 20 KHÁCH SẠN & RESORT TOÀN QUỐC CÓ TAB LỌC VÙNG MIỀN -->
-<section class="container" id="hotels-section" style="margin-top: 40px; margin-bottom: 64px;">
+<!-- BỘ SƯU TẬP 20 KHÁCH SẠN & RESORT TOÀN QUỐC -->
+<section class="container" style="margin-top: 64px; margin-bottom: 64px;">
     <div class="section-header">
         <span class="section-subtitle">Mạng Lưới 20 Điểm Đến Nghỉ Dưỡng Danh Giá</span>
-        <h2 class="section-title">Khách Sạn &amp; Khu Nghỉ Dưỡng AuraStay</h2>
+        <h2 class="section-title">Khách Sạn &amp; Khu Nghỉ Dưỡng Hotel Manager</h2>
     </div>
 
-    <!-- TABS LỌC THEO VÙNG MIỀN NHANH -->
-    <div class="region-tabs">
-        <button type="button" class="region-tab-btn active" data-filter="all">Tất Cả Điểm Đến (<?= count($hotels) ?>)</button>
-        <button type="button" class="region-tab-btn" data-filter="north">Miền Bắc</button>
-        <button type="button" class="region-tab-btn" data-filter="central">Miền Trung</button>
-        <button type="button" class="region-tab-btn" data-filter="south">Miền Nam &amp; Tây Nguyên</button>
-    </div>
-
-    <div class="room-grid" id="hotels-grid">
-        <?php foreach ($hotels as $hotel): 
-            $region = getHotelRegion($hotel['city']);
-        ?>
-            <div class="stay-card hotel-item" data-region="<?= $region ?>">
+    <div class="room-grid">
+        <?php foreach ($hotels as $hotel): ?>
+            <div class="stay-card">
                 <div class="stay-card-media">
                     <img src="<?= htmlspecialchars($hotel['thumbnail']) ?>" alt="<?= htmlspecialchars($hotel['name']) ?>" class="stay-card-img" loading="lazy">
                     <span class="stay-card-badge"><?= htmlspecialchars($hotel['city']) ?></span>
@@ -138,8 +113,8 @@ function getHotelRegion(string $city): string {
                             <?= str_repeat('★', (int)($hotel['star_rating'] ?? 5)) ?>
                         </span>
                     </div>
-                    <h3 class="stay-card-title"><?= htmlspecialchars($hotel['name']) ?></h3>
-                    <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.6;">
+                    <h3 class="stay-card-title" style="font-size: 18px; line-height: 1.4; margin-bottom: 8px;"><?= htmlspecialchars($hotel['name']) ?></h3>
+                    <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
                         <?= htmlspecialchars($hotel['description']) ?>
                     </p>
                     <div class="stay-card-specs" style="margin-bottom: 16px;">
@@ -152,27 +127,6 @@ function getHotelRegion(string $city): string {
                 </div>
             </div>
         <?php endforeach; ?>
-    </div>
-</section>
-
-<!-- CAM KẾT DỊCH VỤ THƯỢNG LƯU AURASTAY -->
-<section class="container">
-    <div class="brand-values-grid">
-        <div class="value-item">
-            <div class="value-num">01</div>
-            <h4 class="value-title">Vị Trí Độc Tôn &amp; Biệt Lập</h4>
-            <p class="value-desc">Tọa lạc tại những địa thế kỳ vĩ nhất Việt Nam, từ gành đá biển hoang sơ đến thung lũng mây ngàn.</p>
-        </div>
-        <div class="value-item">
-            <div class="value-num">02</div>
-            <h4 class="value-title">Quản Gia Riêng 24/7</h4>
-            <p class="value-desc">Trải nghiệm dịch vụ cá nhân hóa chuẩn quốc tế, chăm sóc mọi nhu cầu từ ẩm thực đến lịch trình du ngoạn.</p>
-        </div>
-        <div class="value-item">
-            <div class="value-num">03</div>
-            <h4 class="value-title">Thanh Toán &amp; Bảo Mật</h4>
-            <p class="value-desc">Tích hợp cổng thanh toán trực tuyến bảo mật tiêu chuẩn ngân hàng VNPay Sandbox và chính sách linh hoạt.</p>
-        </div>
     </div>
 </section>
 

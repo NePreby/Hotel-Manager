@@ -10,7 +10,7 @@ require_once __DIR__ . '/Layout/ClientHeader.php';
     <div class="auth-hero" style="background-image: url('https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=1200&auto=format&fit=crop&q=80');">
         <div class="auth-hero-overlay"></div>
         <div class="auth-hero-content">
-            <span class="hero-subtitle">AuraStay Sanctuary Club</span>
+            <span class="hero-subtitle">Hotel Manager Club</span>
             <h2 style="font-size: 38px; color: #FFFFFF; line-height: 1.25; margin-bottom: 20px;">
                 Nơi kỳ nghỉ thượng lưu mở lối cho những trải nghiệm bất tận.
             </h2>
@@ -66,7 +66,7 @@ require_once __DIR__ . '/Layout/ClientHeader.php';
                 </div>
 
                 <button type="submit" class="btn btn-primary btn-block" style="padding: 14px; margin-top: 8px;">
-                    Đăng Nhập Vào AuraStay
+                    Đăng Nhập Vào Hotel Manager
                 </button>
             </form>
 

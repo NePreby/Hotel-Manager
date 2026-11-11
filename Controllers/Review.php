@@ -45,7 +45,7 @@ class Review extends Controller {
             'comment'      => $comment
         ]);
 
-        Session::setFlash('success', 'Cảm ơn quý khách đã gửi đánh giá trải nghiệm nghỉ dưỡng tại AuraStay! Quý khách được cộng +500 AuraPoints.');
+        Session::setFlash('success', 'Cảm ơn quý khách đã gửi đánh giá trải nghiệm nghỉ dưỡng tại Hotel Manager! Quý khách được cộng +500 điểm tích lũy.');
         $this->redirect('profile');
     }
 }

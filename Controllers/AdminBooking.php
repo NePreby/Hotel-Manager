@@ -27,7 +27,7 @@ class AdminBooking extends Controller {
         $rooms = $roomModel->getAllWithDetails();
 
         $this->view('AdminBookingView', [
-            'pageTitle'      => 'Quản lý Đặt phòng & Lưu trú | AuraStay Admin',
+            'pageTitle'      => 'Quản lý Đặt phòng & Lưu trú | Hotel Manager Admin',
             'bookings'       => $bookings,
             'currentStatus'  => $status,
             'availableRooms' => $rooms

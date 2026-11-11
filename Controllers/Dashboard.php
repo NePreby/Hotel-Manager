@@ -29,7 +29,7 @@ class Dashboard extends Controller {
         $rooms = $roomModel->getAllWithDetails();
 
         $this->view('DashboardView', [
-            'pageTitle'      => 'Bảng điều khiển Quản trị | AuraStay Management',
+            'pageTitle'      => 'Bảng điều khiển Quản trị | Hotel Manager PMS',
             'stats'          => $stats,
             'recentBookings' => $recentBookings,
             'recentPayments' => $recentPayments,
