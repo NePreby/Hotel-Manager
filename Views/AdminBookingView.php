@@ -93,8 +93,8 @@ $baseUrl = Config::getBaseUrl();
                                             <span style="font-size: 11px; color: var(--admin-text-muted);">(<?= $b['nights'] ?> đêm)</span>
                                         </td>
                                         <td style="font-weight: 700; color: var(--admin-gold);"><?= Helper::formatVND($b['total_amount']) ?></td>
-                                        <td><span class="badge-status <?= htmlspecialchars($b['payment_status']) ?>"><?= htmlspecialchars($b['payment_status']) ?></span></td>
-                                        <td><span class="badge-status <?= htmlspecialchars($b['booking_status']) ?>"><?= htmlspecialchars($b['booking_status']) ?></span></td>
+                                        <td><span class="badge-status <?= htmlspecialchars($b['payment_status']) ?>"><?= Helper::translateStatus($b['payment_status']) ?></span></td>
+                                        <td><span class="badge-status <?= htmlspecialchars($b['booking_status']) ?>"><?= Helper::translateStatus($b['booking_status']) ?></span></td>
                                         <td>
                                             <form action="<?= $baseUrl ?>adminBooking/update_status" method="POST" style="display: flex; gap: 4px;">
                                                 <input type="hidden" name="booking_id" value="<?= $b['id'] ?>">

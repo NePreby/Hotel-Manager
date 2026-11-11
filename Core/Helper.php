@@ -83,6 +83,45 @@ class Helper {
     }
 
     /**
+     * Dịch mã trạng thái kỹ thuật sang tiếng Việt thân thiện
+     */
+    public static function translateStatus(?string $status): string {
+        $status = strtolower(trim((string)$status));
+        return match ($status) {
+            'available'     => 'Trống (Sẵn sàng)',
+            'occupied'      => 'Đang có khách',
+            'cleaning'      => 'Đang dọn dẹp',
+            'maintenance'   => 'Bảo trì / Sửa chữa',
+            'pending'       => 'Chờ xử lý',
+            'confirmed'     => 'Đã xác nhận',
+            'checked_in'    => 'Đã nhận phòng',
+            'checked_out'   => 'Đã trả phòng',
+            'cancelled'     => 'Đã hủy',
+            'paid'          => 'Đã thanh toán',
+            'unpaid'        => 'Chưa thanh toán',
+            'refunded'      => 'Đã hoàn tiền',
+            'active'        => 'Hoạt động',
+            'locked'        => 'Tạm khóa',
+            'approved'      => 'Đã duyệt',
+            'hidden'        => 'Đang ẩn',
+            default         => ucfirst($status)
+        };
+    }
+
+    /**
+     * Kiểm tra URL hiện tại để đánh dấu menu active
+     */
+    public static function isActiveRoute(string $route): bool {
+        $current = $_GET['url'] ?? '';
+        $current = trim($current, '/');
+        $route = trim($route, '/');
+        if ($route === '' || $route === 'home') {
+            return $current === '' || $current === 'home';
+        }
+        return str_starts_with($current, $route);
+    }
+
+    /**
      * Chuyển hướng người dùng sang URL khác
      */
     public static function redirect(string $path): void {

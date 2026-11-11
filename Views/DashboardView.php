@@ -66,11 +66,11 @@ $baseUrl = Config::getBaseUrl();
                             <div class="room-cell-header">
                                 <span class="room-cell-num">P. <?= htmlspecialchars($rm['room_number']) ?></span>
                                 <span class="badge-status <?= htmlspecialchars($rm['status']) ?>">
-                                    <?= htmlspecialchars($rm['status']) ?>
+                                    <?= Helper::translateStatus($rm['status']) ?>
                                 </span>
                             </div>
                             <span class="room-cell-type"><?= htmlspecialchars($rm['room_type_name']) ?></span>
-                            <span style="font-size: 11px; color: var(--admin-text-muted);">Tầng <?= htmlspecialchars($rm['floor']) ?></span>
+                            <span style="font-size: 11px; color: var(--admin-text-muted);">Tầng <?= htmlspecialchars($rm['floor']) ?> &bull; <?= htmlspecialchars($rm['hotel_name']) ?></span>
                         </div>
                     <?php endforeach; ?>
                 </div>
@@ -112,8 +112,8 @@ $baseUrl = Config::getBaseUrl();
                                         <td><strong><?= htmlspecialchars($b['room_number'] ?? 'Chưa gán') ?></strong></td>
                                         <td><?= Helper::formatDate($b['check_in']) ?> &rarr; <?= Helper::formatDate($b['check_out']) ?></td>
                                         <td style="font-weight: 700; color: var(--admin-gold);"><?= Helper::formatVND($b['total_amount']) ?></td>
-                                        <td><span class="badge-status <?= htmlspecialchars($b['payment_status']) ?>"><?= htmlspecialchars($b['payment_status']) ?></span></td>
-                                        <td><span class="badge-status <?= htmlspecialchars($b['booking_status']) ?>"><?= htmlspecialchars($b['booking_status']) ?></span></td>
+                                        <td><span class="badge-status <?= htmlspecialchars($b['payment_status']) ?>"><?= Helper::translateStatus($b['payment_status']) ?></span></td>
+                                        <td><span class="badge-status <?= htmlspecialchars($b['booking_status']) ?>"><?= Helper::translateStatus($b['booking_status']) ?></span></td>
                                     </tr>
                                 <?php endforeach; ?>
                             <?php endif; ?>
