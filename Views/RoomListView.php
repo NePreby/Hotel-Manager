@@ -66,16 +66,39 @@ require_once __DIR__ . '/Layout/ClientHeader.php';
 
         <!-- DANH SÁCH THẺ PHÒNG -->
         <div>
+            <!-- THANH ĐIỀU HƯỚNG VÀ CHUYỂN ĐỔI CHẾ ĐỘ XEM -->
+            <div class="room-list-topbar">
+                <div>
+                    <span style="font-size: 14px; color: var(--text-muted); font-weight: 500;">
+                        Tìm thấy <strong style="color: var(--primary);"><?= count($rooms) ?></strong> không gian nghỉ dưỡng
+                        <?php if (!empty($filters['city'])): ?>
+                            tại <span class="badge badge-gold" style="text-transform: none; font-size: 12px; margin-left: 4px;"><?= htmlspecialchars($filters['city']) ?></span>
+                        <?php endif; ?>
+                    </span>
+                </div>
+
+                <div class="view-mode-toggle">
+                    <button type="button" class="view-mode-btn active" id="btnViewGrid" title="Chế độ xem dạng lưới">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                        Lưới
+                    </button>
+                    <button type="button" class="view-mode-btn" id="btnViewList" title="Chế độ xem dạng danh sách">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                        Danh sách
+                    </button>
+                </div>
+            </div>
+
             <?php if (empty($rooms)): ?>
                 <div style="background: var(--surface); padding: 56px 24px; text-align: center; border-radius: var(--radius-lg); border: 1px solid var(--border);">
                     <h3 style="font-size: 22px; margin-bottom: 12px; color: var(--primary);">Không tìm thấy phòng phù hợp</h3>
                     <p style="color: var(--text-muted); margin-bottom: 28px; max-width: 480px; margin-left: auto; margin-right: auto;">
                         Quý khách vui lòng thử điều chỉnh lại mức giá, tiêu chí tìm kiếm hoặc lựa chọn điểm đến khác.
                     </p>
-                    <a href="<?= $baseUrl ?>room" class="btn btn-gold">Xem Toàn Bộ 25 Buồng Phòng</a>
+                    <a href="<?= $baseUrl ?>room" class="btn btn-gold">Xem Toàn Bộ Buồng Phòng</a>
                 </div>
             <?php else: ?>
-                <div class="room-grid" style="margin-bottom: 0;">
+                <div class="room-grid" id="roomContainer" style="margin-bottom: 0;">
                     <?php foreach ($rooms as $room): ?>
                         <div class="stay-card">
                             <div class="stay-card-media">

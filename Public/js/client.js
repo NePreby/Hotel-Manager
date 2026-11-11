@@ -1,9 +1,136 @@
 // ==============================================================
-// HOTEL MANAGER CLIENT JAVASCRIPT
+// HOTEL MANAGER CLIENT JAVASCRIPT - UI/UX 2.0
 // ==============================================================
 
+// 1. TOAST NOTIFICATION SYSTEM
+window.showToast = function(type = 'info', title = '', message = '') {
+    let container = document.getElementById('toast-container');
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'toast-container';
+        container.className = 'toast-container';
+        document.body.appendChild(container);
+    }
+
+    const toast = document.createElement('div');
+    toast.className = `toast-card toast-${type}`;
+
+    let iconSymbol = 'ℹ';
+    if (type === 'success') iconSymbol = '✓';
+    else if (type === 'error') iconSymbol = '✕';
+
+    toast.innerHTML = `
+        <div class="toast-icon">${iconSymbol}</div>
+        <div class="toast-body">
+            ${title ? `<div class="toast-title">${title}</div>` : ''}
+            <div class="toast-msg">${message}</div>
+        </div>
+        <button type="button" class="toast-close" title="Đóng">&times;</button>
+        <div class="toast-progress">
+            <div class="toast-progress-bar"></div>
+        </div>
+    `;
+
+    container.appendChild(toast);
+
+    // Kích hoạt animation trượt vào
+    requestAnimationFrame(() => {
+        toast.classList.add('show');
+    });
+
+    const closeBtn = toast.querySelector('.toast-close');
+    let timer = setTimeout(dismissToast, 4000);
+
+    function dismissToast() {
+        toast.classList.remove('show');
+        toast.classList.add('hide');
+        setTimeout(() => {
+            if (toast.parentNode) toast.parentNode.removeChild(toast);
+        }, 350);
+    }
+
+    closeBtn.addEventListener('click', () => {
+        clearTimeout(timer);
+        dismissToast();
+    });
+};
+
+// 2. FULLSCREEN LIGHTBOX CAROUSEL LOGIC
+let currentLightboxIdx = 0;
+
+window.openLightbox = function(index = 0) {
+    if (!window.galleryData || !window.galleryData.length) return;
+    const modal = document.getElementById('lightboxModal');
+    if (!modal) return;
+
+    currentLightboxIdx = index;
+    updateLightboxUI();
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+};
+
+window.closeLightbox = function() {
+    const modal = document.getElementById('lightboxModal');
+    if (modal) {
+        modal.classList.remove('open');
+        document.body.style.overflow = '';
+    }
+};
+
+window.changeLightboxImage = function(direction) {
+    if (!window.galleryData || !window.galleryData.length) return;
+    currentLightboxIdx = (currentLightboxIdx + direction + window.galleryData.length) % window.galleryData.length;
+    updateLightboxUI();
+};
+
+window.setLightboxIndex = function(index) {
+    currentLightboxIdx = index;
+    updateLightboxUI();
+};
+
+function updateLightboxUI() {
+    const data = window.galleryData;
+    if (!data || !data[currentLightboxIdx]) return;
+
+    const activeItem = data[currentLightboxIdx];
+    const imgEl = document.getElementById('lightboxActiveImg');
+    const counterEl = document.getElementById('lightboxCounter');
+    const captionEl = document.getElementById('lightboxCaption');
+    const thumbs = document.querySelectorAll('.lightbox-thumb');
+
+    if (imgEl) {
+        imgEl.style.opacity = '0.3';
+        imgEl.src = activeItem.url;
+        imgEl.onload = () => { imgEl.style.opacity = '1'; };
+    }
+    if (counterEl) counterEl.textContent = `${currentLightboxIdx + 1} / ${data.length}`;
+    if (captionEl) captionEl.textContent = activeItem.caption || '';
+
+    thumbs.forEach((thumb, idx) => {
+        if (idx === currentLightboxIdx) {
+            thumb.classList.add('active');
+            thumb.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        } else {
+            thumb.classList.remove('active');
+        }
+    });
+}
+
+// Bắt sự kiện phím tắt điều hướng cho Lightbox (Esc, Mũi tên Trái / Phải)
+document.addEventListener('keydown', (e) => {
+    const modal = document.getElementById('lightboxModal');
+    if (modal && modal.classList.contains('open')) {
+        if (e.key === 'Escape') closeLightbox();
+        else if (e.key === 'ArrowLeft') changeLightboxImage(-1);
+        else if (e.key === 'ArrowRight') changeLightboxImage(1);
+    }
+});
+
+// ==============================================================
+// DOM READY HANDLERS
+// ==============================================================
 document.addEventListener('DOMContentLoaded', () => {
-    // 1. Chuyển đổi qua lại giữa Tab Đăng nhập và Đăng ký (nếu có trên cùng màn hình)
+    // 3. Chuyển đổi qua lại giữa Tab Đăng nhập và Đăng ký (nếu có trên cùng màn hình)
     const tabBtns = document.querySelectorAll('.auth-tab-btn');
     tabBtns.forEach(btn => {
         btn.addEventListener('click', () => {
@@ -19,7 +146,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 2. RÀNG BUỘC THỜI GIAN ĐẶT PHÒNG:
+    // 4. RÀNG BUỘC THỜI GIAN ĐẶT PHÒNG:
     // - Ngày nhận phòng (check-in) phải > ngày hiện tại (tối thiểu từ ngày mai)
     // - Ngày trả phòng (check-out) phải >= ngày nhận phòng (check-in)
     function formatDateStr(date) {
@@ -53,7 +180,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         inInput.addEventListener('change', () => {
             if (inInput.value <= todayStr) {
-                alert('Ngày nhận phòng phải sau ngày hiện tại (tối thiểu từ ngày mai).');
+                window.showToast('error', 'Ngày không hợp lệ', 'Ngày nhận phòng phải sau ngày hiện tại (tối thiểu từ ngày mai).');
                 inInput.value = tomorrowStr;
             }
             outInput.min = inInput.value;
@@ -65,7 +192,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         outInput.addEventListener('change', () => {
             if (outInput.value < inInput.value) {
-                alert('Ngày trả phòng phải lớn hơn hoặc bằng ngày nhận phòng.');
+                window.showToast('error', 'Ngày không hợp lệ', 'Ngày trả phòng phải từ ngày nhận phòng trở đi.');
                 outInput.value = inInput.value;
             }
             if (typeof onUpdate === 'function') onUpdate();
@@ -143,5 +270,44 @@ document.addEventListener('DOMContentLoaded', () => {
     if (checkInInput && checkOutInput) {
         setupDatePair(checkInInput, checkOutInput, updateBookingSummary);
         updateBookingSummary();
+    }
+
+    // 5. VIEW MODE SWITCHER CHO DANH SÁCH PHÒNG (LƯỚI HOẶC DANH SÁCH NGANG)
+    const btnViewGrid = document.getElementById('btnViewGrid');
+    const btnViewList = document.getElementById('btnViewList');
+    const roomContainer = document.getElementById('roomContainer');
+
+    if (btnViewGrid && btnViewList && roomContainer) {
+        const savedMode = localStorage.getItem('hm_view_mode') || 'grid';
+        applyViewMode(savedMode);
+
+        btnViewGrid.addEventListener('click', () => {
+            applyViewMode('grid');
+            localStorage.setItem('hm_view_mode', 'grid');
+        });
+
+        btnViewList.addEventListener('click', () => {
+            applyViewMode('list');
+            localStorage.setItem('hm_view_mode', 'list');
+        });
+
+        function applyViewMode(mode) {
+            const cards = roomContainer.querySelectorAll('.stay-card, .stay-card-horizontal');
+            if (mode === 'list') {
+                btnViewList.classList.add('active');
+                btnViewGrid.classList.remove('active');
+                roomContainer.classList.remove('room-grid');
+                cards.forEach(card => {
+                    card.className = 'stay-card-horizontal';
+                });
+            } else {
+                btnViewGrid.classList.add('active');
+                btnViewList.classList.remove('active');
+                roomContainer.classList.add('room-grid');
+                cards.forEach(card => {
+                    card.className = 'stay-card';
+                });
+            }
+        }
     }
 });

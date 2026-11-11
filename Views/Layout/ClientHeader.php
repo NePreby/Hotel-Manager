@@ -18,6 +18,18 @@ $baseUrl = Config::getBaseUrl();
     <link rel="stylesheet" href="<?= $baseUrl ?>Public/css/client.css">
 </head>
 <body>
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div id="toast-container" class="toast-container"></div>
+    <?php if ($msg = Session::getFlash('success')): ?>
+        <script>document.addEventListener('DOMContentLoaded', () => { if (window.showToast) window.showToast('success', 'Thành công', <?= json_encode($msg) ?>); });</script>
+    <?php endif; ?>
+    <?php if ($msg = Session::getFlash('error')): ?>
+        <script>document.addEventListener('DOMContentLoaded', () => { if (window.showToast) window.showToast('error', 'Lỗi', <?= json_encode($msg) ?>); });</script>
+    <?php endif; ?>
+    <?php if ($msg = Session::getFlash('info')): ?>
+        <script>document.addEventListener('DOMContentLoaded', () => { if (window.showToast) window.showToast('info', 'Thông báo', <?= json_encode($msg) ?>); });</script>
+    <?php endif; ?>
+
     <header class="client-header">
         <div class="container navbar-inner">
             <a href="<?= $baseUrl ?>home" class="brand-logo">
@@ -52,14 +64,11 @@ $baseUrl = Config::getBaseUrl();
         </div>
     </header>
 
-    <div class="container" style="margin-top: 20px;">
-        <?php if ($msg = Session::getFlash('success')): ?>
-            <div class="flash-message flash-success"><?= htmlspecialchars($msg) ?></div>
-        <?php endif; ?>
-        <?php if ($msg = Session::getFlash('error')): ?>
-            <div class="flash-message flash-error"><?= htmlspecialchars($msg) ?></div>
-        <?php endif; ?>
-        <?php if ($msg = Session::getFlash('info')): ?>
-            <div class="flash-message flash-info"><?= htmlspecialchars($msg) ?></div>
-        <?php endif; ?>
-    </div>
+    <!-- FLASH MESSAGES COMPATIBILITY CONTAINER (IF TOAST DISABLED) -->
+    <noscript>
+        <div class="container" style="margin-top: 20px;">
+            <?php if ($msg = Session::getFlash('success')): ?>
+                <div class="flash-message flash-success"><?= htmlspecialchars($msg) ?></div>
+            <?php endif; ?>
+        </div>
+    </noscript>
