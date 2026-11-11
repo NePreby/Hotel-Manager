@@ -23,8 +23,8 @@ require_once __DIR__ . '/Layout/ClientHeader.php';
 
             <form action="<?= $baseUrl ?>room" method="GET" style="display: flex; flex-direction: column; gap: 18px;">
                 <div class="form-group" style="margin-bottom: 0;">
-                    <label class="form-label">Điểm Đến / Thành Phố</label>
-                    <input type="text" name="city" class="form-control" placeholder="Đà Nẵng, Phú Quốc, Hà Nội..." value="<?= htmlspecialchars($filters['city'] ?? '') ?>">
+                    <label class="form-label">Từ Khóa / Điểm Đến</label>
+                    <input type="text" name="city" class="form-control" placeholder="Đà Nẵng, Phú Quốc, Sa Pa, Villa..." value="<?= htmlspecialchars($filters['city'] ?? '') ?>">
                 </div>
 
                 <div class="form-group" style="margin-bottom: 0;">
@@ -37,6 +37,20 @@ require_once __DIR__ . '/Layout/ClientHeader.php';
                             </option>
                         <?php endforeach; ?>
                     </select>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label">Ngày Nhận Phòng</label>
+                    <input type="date" name="check_in" id="filter_check_in" class="form-control" 
+                           min="<?= date('Y-m-d', strtotime('+1 day')) ?>" 
+                           value="<?= htmlspecialchars($filters['check_in'] ?? '') ?>">
+                </div>
+
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label">Ngày Trả Phòng</label>
+                    <input type="date" name="check_out" id="filter_check_out" class="form-control" 
+                           min="<?= date('Y-m-d', strtotime('+1 day')) ?>" 
+                           value="<?= htmlspecialchars($filters['check_out'] ?? '') ?>">
                 </div>
 
                 <div class="form-group" style="margin-bottom: 0;">
@@ -60,7 +74,7 @@ require_once __DIR__ . '/Layout/ClientHeader.php';
                 </div>
 
                 <button type="submit" class="btn btn-primary btn-block" style="margin-top: 8px;">Áp Dụng Bộ Lọc</button>
-                <a href="<?= $baseUrl ?>room" class="btn btn-outline btn-block btn-sm" style="text-align: center;">Xóa Bộ Lọc</a>
+                <a href="<?= $baseUrl ?>room" class="btn btn-outline btn-block btn-sm" style="text-align: center;">Xóa Toàn Bộ Lọc</a>
             </form>
         </aside>
 
@@ -123,7 +137,13 @@ require_once __DIR__ . '/Layout/ClientHeader.php';
                                         <?= Helper::formatVND($room['base_price']) ?>
                                         <span>/ đêm</span>
                                     </div>
-                                    <a href="<?= $baseUrl ?>room/detail/<?= $room['id'] ?>" class="btn btn-gold btn-sm">Xem &amp; Đặt Phòng</a>
+                                    <?php
+                                    $detailParams = [];
+                                    if (!empty($filters['check_in'])) $detailParams['check_in'] = $filters['check_in'];
+                                    if (!empty($filters['check_out'])) $detailParams['check_out'] = $filters['check_out'];
+                                    $detailUrl = $baseUrl . 'room/detail/' . $room['id'] . (!empty($detailParams) ? '?' . http_build_query($detailParams) : '');
+                                    ?>
+                                    <a href="<?= $detailUrl ?>" class="btn btn-gold btn-sm">Xem &amp; Đặt Phòng</a>
                                 </div>
                             </div>
                         </div>

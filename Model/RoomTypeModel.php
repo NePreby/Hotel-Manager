@@ -21,17 +21,17 @@ class RoomTypeModel {
                 WHERE rt.status = 'active'";
         $params = [];
 
-        // Lọc theo Khách sạn / Tỉnh thành
-        if (!empty($filters['city'])) {
-            $sql .= " AND (h.city LIKE :city OR h.name LIKE :city_name)";
-            $params[':city'] = '%' . $filters['city'] . '%';
-            $params[':city_name'] = '%' . $filters['city'] . '%';
-        }
-
-        // Lọc theo Khách sạn cụ thể
+        // Lọc theo Khách sạn cụ thể (nếu đã chọn khách sạn cụ thể thì ưu tiên theo khách sạn đó)
         if (!empty($filters['hotel_id'])) {
             $sql .= " AND rt.hotel_id = :hotel_id";
             $params[':hotel_id'] = (int)$filters['hotel_id'];
+        } elseif (!empty($filters['city'])) {
+            // Hỗ trợ tìm kiếm thông minh theo Tỉnh thành, Tên điểm đến du lịch, Địa chỉ hoặc Tên loại phòng
+            $sql .= " AND (h.city LIKE :city OR h.name LIKE :city_name OR h.address LIKE :city_addr OR rt.name LIKE :rt_name)";
+            $params[':city'] = '%' . $filters['city'] . '%';
+            $params[':city_name'] = '%' . $filters['city'] . '%';
+            $params[':city_addr'] = '%' . $filters['city'] . '%';
+            $params[':rt_name'] = '%' . $filters['city'] . '%';
         }
 
         // Lọc theo Giá tối đa

@@ -202,6 +202,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // Thiết lập cho thanh tìm kiếm ở Trang chủ
     setupDatePair(document.getElementById('home_check_in'), document.getElementById('home_check_out'));
 
+    // Thiết lập cho bộ lọc tìm kiếm tại trang Danh sách phòng (Sidebar Filter)
+    setupDatePair(document.getElementById('filter_check_in'), document.getElementById('filter_check_out'));
+
     // Thiết lập cho trang Chi tiết phòng (Sticky Dock)
     const checkInInput = document.getElementById('check_in_input');
     const checkOutInput = document.getElementById('check_out_input');

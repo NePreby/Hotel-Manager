@@ -18,14 +18,14 @@ require_once __DIR__ . '/Layout/ClientHeader.php';
             <div class="search-field">
                 <label class="search-label">Điểm Đến / Khách Sạn</label>
                 <select name="city" class="search-input">
-                    <option value="">Tất cả điểm đến (20 Khách sạn)</option>
-                    <?php 
-                    $cities = !empty($hotels) ? array_unique(array_column($hotels, 'city')) : ['Đà Nẵng', 'Kiên Giang', 'Lào Cai', 'Hà Nội', 'TP. Hồ Chí Minh', 'Khánh Hòa', 'Quảng Nam', 'Quảng Ninh', 'Lâm Đồng', 'Ninh Bình', 'Thừa Thiên Huế', 'Bình Định', 'Bà Rịa - Vũng Tàu', 'Bình Thuận', 'Phú Yên', 'Hòa Bình', 'Hải Phòng', 'Cần Thơ', 'Đắk Lắk'];
-                    sort($cities);
-                    foreach ($cities as $city): 
-                    ?>
-                        <option value="<?= htmlspecialchars($city) ?>"><?= htmlspecialchars($city) ?></option>
-                    <?php endforeach; ?>
+                    <option value="">Tất cả 20 điểm đến &amp; khu nghỉ dưỡng</option>
+                    <?php if (!empty($hotels)): ?>
+                        <?php foreach ($hotels as $h): ?>
+                            <option value="<?= htmlspecialchars($h['city']) ?>">
+                                <?= htmlspecialchars($h['city']) ?> &bull; <?= htmlspecialchars($h['name']) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
                 </select>
             </div>
 
