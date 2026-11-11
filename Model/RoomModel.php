@@ -1,0 +1,103 @@
+<?php
+// ==============================================================
+// MODEL: ROOM (QUẢN LÝ PHÒNG VẬT LÝ & THUẬT TOÁN KIỂM TRA PHÒNG TRỐNG)
+// ==============================================================
+
+namespace Model;
+
+use Core\DB;
+
+class RoomModel {
+    /**
+     * Lấy toàn bộ danh sách phòng vật lý phục vụ sơ đồ buồng phòng
+     */
+    public function getAllWithDetails(): array {
+        $sql = "SELECT r.*, rt.name AS room_type_name, rt.base_price, h.name AS hotel_name 
+                FROM rooms r
+                INNER JOIN room_types rt ON r.room_type_id = rt.id
+                INNER JOIN hotels h ON rt.hotel_id = h.id
+                ORDER BY r.floor ASC, r.room_number ASC";
+        return DB::fetchAll($sql);
+    }
+
+    /**
+     * Lấy danh sách phòng theo loại phòng
+     */
+    public function getByType(int $roomTypeId): array {
+        $sql = "SELECT * FROM rooms WHERE room_type_id = :id ORDER BY room_number ASC";
+        return DB::fetchAll($sql, [':id' => $roomTypeId]);
+    }
+
+    /**
+     * Thuật toán kiểm tra số lượng phòng còn trống theo khoảng ngày nhận/trả
+     * Tránh tình trạng trùng lịch (Overbooking)
+     */
+    public function countAvailableRooms(int $roomTypeId, string $checkIn, string $checkOut): int {
+        // 1. Tổng số phòng vật lý của loại phòng này đang ở trạng thái sẵn sàng đón khách
+        $sqlTotal = "SELECT COUNT(*) AS total FROM rooms 
+                     WHERE room_type_id = :type_id AND status != 'maintenance'";
+        $totalRow = DB::fetchOne($sqlTotal, [':type_id' => $roomTypeId]);
+        $totalRooms = (int)($totalRow['total'] ?? 0);
+
+        if ($totalRooms <= 0) return 0;
+
+        // 2. Đếm số phòng đã có khách đặt trùng khoảng thời gian (không tính đơn đã hủy)
+        $sqlBooked = "SELECT COUNT(*) AS booked 
+                      FROM booking_details bd
+                      INNER JOIN bookings b ON bd.booking_id = b.id
+                      WHERE bd.room_type_id = :type_id
+                        AND b.booking_status NOT IN ('cancelled')
+                        AND (bd.check_in < :check_out AND bd.check_out > :check_in)";
+        $bookedRow = DB::fetchOne($sqlBooked, [
+            ':type_id'   => $roomTypeId,
+            ':check_in'  => $checkIn,
+            ':check_out' => $checkOut
+        ]);
+        $bookedCount = (int)($bookedRow['booked'] ?? 0);
+
+        // Số phòng trống = Tổng phòng khả dụng - Số phòng đã đặt
+        return max(0, $totalRooms - $bookedCount);
+    }
+
+    /**
+     * Tìm 1 phòng vật lý trống để gán cho đơn đặt phòng
+     */
+    public function findAvailableRoomToAssign(int $roomTypeId, string $checkIn, string $checkOut): ?int {
+        $sql = "SELECT r.id FROM rooms r
+                WHERE r.room_type_id = :type_id 
+                  AND r.status = 'available'
+                  AND r.id NOT IN (
+                      SELECT bd.room_id FROM booking_details bd
+                      INNER JOIN bookings b ON bd.booking_id = b.id
+                      WHERE bd.room_id IS NOT NULL
+                        AND b.booking_status NOT IN ('cancelled')
+                        AND (bd.check_in < :check_out AND bd.check_out > :check_in)
+                  )
+                LIMIT 1";
+        $row = DB::fetchOne($sql, [
+            ':type_id'   => $roomTypeId,
+            ':check_in'  => $checkIn,
+            ':check_out' => $checkOut
+        ]);
+
+        return $row ? (int)$row['id'] : null;
+    }
+
+    /**
+     * Cập nhật trạng thái phòng vật lý (available, occupied, cleaning, maintenance)
+     */
+    public function updateStatus(int $roomId, string $status): bool {
+        $sql = "UPDATE rooms SET status = :status WHERE id = :id";
+        return DB::execute($sql, [':status' => $status, ':id' => $roomId]) > 0;
+    }
+
+    /**
+     * Tạo thêm phòng vật lý mới
+     */
+    public function create(array $data): int {
+        $sql = "INSERT INTO rooms (room_type_id, room_number, floor, status, notes) 
+                VALUES (:room_type_id, :room_number, :floor, :status, :notes)";
+        DB::execute($sql, $data);
+        return (int)DB::lastInsertId();
+    }
+}

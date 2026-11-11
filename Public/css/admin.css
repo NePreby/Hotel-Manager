@@ -1,0 +1,351 @@
+/* ==============================================================
+   AURASTAY ADMIN DASHBOARD STYLESHEET
+   Màu sắc: Obsidian Navy (#0F172A), Gold Accent (#C5A059), Slate Neutral (#F8FAFC)
+============================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --admin-navy: #0F172A;
+  --admin-sidebar-hover: #1E293B;
+  --admin-gold: #C5A059;
+  --admin-gold-hover: #B38E46;
+  --admin-bg: #F1F5F9;
+  --admin-card: #FFFFFF;
+  --admin-border: #E2E8F0;
+  --admin-text: #1E293B;
+  --admin-text-muted: #64748B;
+  --admin-success: #10B981;
+  --admin-danger: #EF4444;
+  --admin-warning: #F59E0B;
+  --admin-info: #3B82F6;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  background-color: var(--admin-bg);
+  color: var(--admin-text);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* ADMIN LAYOUT STRUCTURE */
+.admin-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.admin-sidebar {
+  width: 260px;
+  background-color: var(--admin-navy);
+  color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.sidebar-header {
+  height: 70px;
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sidebar-brand {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #FFFFFF;
+}
+
+.sidebar-brand span {
+  color: var(--admin-gold);
+}
+
+.sidebar-menu {
+  list-style: none;
+  padding: 24px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-grow: 1;
+}
+
+.menu-item a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-weight: 500;
+  color: #94A3B8;
+  transition: all 0.2s ease;
+}
+
+.menu-item a:hover, .menu-item.active a {
+  background-color: var(--admin-sidebar-hover);
+  color: #FFFFFF;
+}
+
+.menu-item.active a {
+  color: var(--admin-gold);
+  border-left: 3px solid var(--admin-gold);
+}
+
+.sidebar-footer {
+  padding: 20px 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 12px;
+  color: #64748B;
+}
+
+/* MAIN CONTENT AREA */
+.admin-main {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.admin-topbar {
+  height: 70px;
+  background-color: #FFFFFF;
+  border-bottom: 1px solid var(--admin-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32px;
+}
+
+.topbar-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--admin-navy);
+}
+
+.topbar-user {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.user-badge {
+  background: var(--admin-bg);
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.admin-content {
+  padding: 32px;
+  flex-grow: 1;
+}
+
+/* STATS KPI CARDS */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.stat-card {
+  background-color: var(--admin-card);
+  padding: 24px;
+  border-radius: 12px;
+  border: 1px solid var(--admin-border);
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.02);
+}
+
+.stat-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--admin-text-muted);
+  margin-bottom: 8px;
+}
+
+.stat-value {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--admin-navy);
+}
+
+.stat-desc {
+  font-size: 12px;
+  color: var(--admin-text-muted);
+  margin-top: 6px;
+}
+
+/* CARD CONTAINER */
+.card {
+  background-color: var(--admin-card);
+  border-radius: 12px;
+  border: 1px solid var(--admin-border);
+  padding: 24px;
+  margin-bottom: 32px;
+  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.02);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.card-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--admin-navy);
+}
+
+/* DATA TABLE */
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.admin-table th {
+  padding: 12px 16px;
+  background-color: var(--admin-bg);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--admin-text-muted);
+  border-bottom: 1px solid var(--admin-border);
+}
+
+.admin-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--admin-border);
+  vertical-align: middle;
+}
+
+.admin-table tr:hover {
+  background-color: #F8FAFC;
+}
+
+/* ROOM MATRIX GRID (SƠ ĐỒ BUỒNG PHÒNG) */
+.room-matrix-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 16px;
+}
+
+.room-cell {
+  background: #FFFFFF;
+  border-radius: 8px;
+  padding: 16px;
+  border: 2px solid var(--admin-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: all 0.2s ease;
+}
+
+.room-cell.status-available { border-color: var(--admin-success); background: #ECFDF5; }
+.room-cell.status-occupied { border-color: var(--admin-danger); background: #FEF2F2; }
+.room-cell.status-cleaning { border-color: var(--admin-warning); background: #FFFBEB; }
+.room-cell.status-maintenance { border-color: #94A3B8; background: #F1F5F9; }
+
+.room-cell-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.room-cell-num {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.room-cell-type {
+  font-size: 12px;
+  color: var(--admin-text-muted);
+}
+
+/* BUTTONS & BADGES */
+.btn-admin {
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s ease;
+}
+
+.btn-admin-primary {
+  background-color: var(--admin-navy);
+  color: #FFFFFF;
+}
+
+.btn-admin-gold {
+  background-color: var(--admin-gold);
+  color: #FFFFFF;
+}
+
+.btn-admin-gold:hover {
+  background-color: var(--admin-gold-hover);
+}
+
+.btn-admin-outline {
+  background: transparent;
+  border: 1px solid var(--admin-border);
+  color: var(--admin-text);
+}
+
+.btn-admin-outline:hover {
+  background: var(--admin-bg);
+}
+
+.badge-status {
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.badge-status.confirmed, .badge-status.paid, .badge-status.available {
+  background: #D1FAE5;
+  color: #065F46;
+}
+
+.badge-status.pending, .badge-status.unpaid, .badge-status.cleaning {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.badge-status.cancelled, .badge-status.locked, .badge-status.occupied {
+  background: #FEE2E2;
+  color: #991B1B;
+}
+
+.badge-status.checked_out, .badge-status.maintenance {
+  background: #E2E8F0;
+  color: #475569;
+}
