@@ -30,6 +30,20 @@ class PaymentModel {
     }
 
     /**
+     * Kiểm tra đã có log giao dịch với cùng mã giao dịch + trạng thái chưa
+     * (chống ghi log trùng khi Return/IPN bị gọi lại)
+     */
+    public function hasPaymentLog(int $bookingId, string $transactionId, string $status): bool {
+        $sql = "SELECT id FROM payments
+                WHERE booking_id = :booking_id AND transaction_id = :txn AND status = :status LIMIT 1";
+        return DB::fetchOne($sql, [
+            ':booking_id' => $bookingId,
+            ':txn'        => $transactionId,
+            ':status'     => $status
+        ]) !== null;
+    }
+
+    /**
      * Lấy nhật ký giao dịch theo booking_id
      */
     public function getByBookingId(int $bookingId): ?array {
