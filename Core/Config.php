@@ -40,4 +40,10 @@ class Config {
     public static function getVnpReturnUrl(): string {
         return self::getBaseUrl() . 'payment/vnpay_return';
     }
+
+    // URL IPN (VNPay gọi thẳng server để chốt trạng thái, không qua trình duyệt khách).
+    // Cần khai báo URL này trên Merchant Portal của VNPay (Return URL thì gửi kèm mỗi lần tạo link).
+    public static function getVnpIpnUrl(): string {
+        return self::getBaseUrl() . 'payment/vnpay_ipn';
+    }
 }

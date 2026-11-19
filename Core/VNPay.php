@@ -22,6 +22,8 @@ class VNPay {
         $vnp_Locale = 'vn';
         $vnp_IpAddr = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
         $vnp_CreateDate = date('YmdHis');
+        // Link thanh toán hết hạn sau 15 phút (tránh đơn treo bị trả muộn sau khi phòng đã bán)
+        $vnp_ExpireDate = date('YmdHis', strtotime('+15 minutes'));
 
         $inputData = [
             "vnp_Version"        => "2.1.0",
@@ -30,6 +32,7 @@ class VNPay {
             "vnp_Command"        => "pay",
             "vnp_CreateDate"     => $vnp_CreateDate,
             "vnp_CurrCode"       => "VND",
+            "vnp_ExpireDate"     => $vnp_ExpireDate,
             "vnp_IpAddr"         => $vnp_IpAddr,
             "vnp_Locale"         => $vnp_Locale,
             "vnp_OrderInfo"      => $vnp_OrderInfo,
@@ -71,6 +74,15 @@ class VNPay {
         $vnp_SecureHash = $getData['vnp_SecureHash'] ?? '';
         unset($getData['vnp_SecureHash']);
         unset($getData['vnp_SecureHashType']);
+
+        // Chỉ các tham số vnp_* mới tham gia chữ ký (chuẩn VNPay).
+        // $_GET còn chứa 'url' do router rewrite (?url=payment/vnpay_return) — nếu
+        // tính cả nó thì chữ ký luôn sai dù VNPay ký đúng.
+        $getData = array_filter(
+            $getData,
+            fn($key) => str_starts_with((string)$key, 'vnp_'),
+            ARRAY_FILTER_USE_KEY
+        );
 
         ksort($getData);
         $hashData = "";
