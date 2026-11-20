@@ -104,9 +104,9 @@ require_once __DIR__ . '/Layout/ClientHeader.php';
             </div>
 
             <div>
-                <div style="font-size: 42px; font-weight: 800; color: var(--secondary); font-family: var(--font-heading);">25+</div>
-                <div style="color: #FFFFFF; font-size: 15px; font-weight: 700; margin-top: 6px;">Hạng Phòng &amp; Biệt Thự</div>
-                <p style="color: #94A3B8; font-size: 13px; margin-top: 4px;">Thiết kế phong cách mở view biển</p>
+                <div style="font-size: 42px; font-weight: 800; color: var(--secondary); font-family: var(--font-heading);">20</div>
+                <div style="color: #FFFFFF; font-size: 15px; font-weight: 700; margin-top: 6px;">Buồng Phòng VIP &amp; Standard</div>
+                <p style="color: #94A3B8; font-size: 13px; margin-top: 4px;">Thiết kế sang trọng, tầm nhìn biển thoáng đạt</p>
             </div>
 
             <div>
