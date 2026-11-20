@@ -314,7 +314,7 @@ $baseUrl = Config::getBaseUrl();
                                     <td>
                                         <strong style="font-size: 14.5px; color: var(--admin-navy); display: block;"><?= htmlspecialchars($displayName) ?></strong>
                                         <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px; flex-wrap: wrap;">
-                                            <span class="badge-code" title="Mã định danh phòng">🏷️ <?= htmlspecialchars($rm['room_code'] ?? ('RM-' . $rm['room_number'])) ?></span>
+                                            <span class="badge-code" title="Mã phòng">🏷️ <?= htmlspecialchars($rm['room_code'] ?? ('RM-' . $rm['room_number'])) ?></span>
                                             <span style="font-size: 12px; color: var(--admin-gold); font-weight: 700;">Buồng: <?= htmlspecialchars($rm['room_number']) ?></span>
                                         </div>
                                     </td>
@@ -407,27 +407,26 @@ $baseUrl = Config::getBaseUrl();
         </div>
         <form action="<?= $baseUrl ?>adminRoom/store" method="POST" enctype="multipart/form-data">
             <div class="modal-body">
-                <!-- DÒNG 1: MÃ PHÒNG (ĐỊNH DANH) & TÊN PHÒNG & SỐ PHÒNG & HẠNG PHÒNG -->
-                <div style="display: grid; grid-template-columns: 1fr 1.2fr 0.9fr 1fr; gap: 14px; margin-bottom: 14px;">
+                <!-- KHỐI THÔNG TIN CƠ BẢN: BỐ CỤC 2 CỘT RỘNG RÃI, DỄ NHẬP -->
+                <!-- HÀNG 1: MÃ PHÒNG & SỐ PHÒNG -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
                     <div class="form-group-admin" style="margin-bottom: 0;">
-                        <label class="form-label-admin">Mã Phòng (Định Danh) *</label>
+                        <label class="form-label-admin">Mã Phòng *</label>
                         <input type="text" name="room_code" id="add_room_code" placeholder="Ví dụ: VIP-401, STD-106..." class="form-control-admin" style="text-transform: uppercase; font-weight: 700; color: #1D4ED8;">
-                    </div>
-
-                    <div class="form-group-admin" style="margin-bottom: 0;">
-                        <label class="form-label-admin">Tên Phòng</label>
-                        <input type="text" name="name" id="add_name" placeholder="Ví dụ: Phòng Panorama 401..." class="form-control-admin">
                     </div>
 
                     <div class="form-group-admin" style="margin-bottom: 0;">
                         <label class="form-label-admin">Số Phòng *</label>
                         <input type="text" name="room_number" id="add_room_number" required placeholder="Ví dụ: 106, 401..." class="form-control-admin">
                     </div>
+                </div>
 
+                <!-- HÀNG 2: HẠNG PHÒNG & TÊN PHÒNG -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
                     <div class="form-group-admin" style="margin-bottom: 0;">
                         <label class="form-label-admin">Hạng Phòng *</label>
                         <select name="room_type_id" id="add_room_type_id" required class="form-control-admin">
-                            <option value="">-- Chọn Hạng --</option>
+                            <option value="">-- Chọn Hạng Phòng --</option>
                             <?php foreach ($roomTypes as $rt): ?>
                                 <option value="<?= $rt['id'] ?>" data-name="<?= htmlspecialchars($rt['name']) ?>">
                                     <?= htmlspecialchars($rt['name']) ?>
@@ -435,8 +434,14 @@ $baseUrl = Config::getBaseUrl();
                             <?php endforeach; ?>
                         </select>
                     </div>
+
+                    <div class="form-group-admin" style="margin-bottom: 0;">
+                        <label class="form-label-admin">Tên Phòng (Tùy chọn)</label>
+                        <input type="text" name="name" id="add_name" placeholder="Để trống sẽ tự sinh theo Hạng & Số" class="form-control-admin">
+                    </div>
                 </div>
 
+                <!-- HÀNG 3: TẦNG & SỐ NGƯỜI TỐI ĐA -->
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
                     <div class="form-group-admin" style="margin-bottom: 0;">
                         <label class="form-label-admin">Tầng *</label>
@@ -532,23 +537,22 @@ $baseUrl = Config::getBaseUrl();
             <input type="hidden" name="room_id" id="edit_room_id" value="">
 
             <div class="modal-body">
-                <!-- DÒNG 1: MÃ PHÒNG (ĐỊNH DANH) & TÊN PHÒNG & SỐ PHÒNG & HẠNG PHÒNG -->
-                <div style="display: grid; grid-template-columns: 1fr 1.2fr 0.9fr 1fr; gap: 14px; margin-bottom: 14px;">
+                <!-- KHỐI THÔNG TIN CƠ BẢN: BỐ CỤC 2 CỘT RỘNG RÃI -->
+                <!-- HÀNG 1: MÃ PHÒNG & SỐ PHÒNG -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
                     <div class="form-group-admin" style="margin-bottom: 0;">
-                        <label class="form-label-admin">Mã Phòng (Định Danh) *</label>
+                        <label class="form-label-admin">Mã Phòng *</label>
                         <input type="text" name="room_code" id="edit_room_code" required class="form-control-admin" style="text-transform: uppercase; font-weight: 700; color: #1D4ED8;">
-                    </div>
-
-                    <div class="form-group-admin" style="margin-bottom: 0;">
-                        <label class="form-label-admin">Tên Phòng</label>
-                        <input type="text" name="name" id="edit_name" placeholder="Ví dụ: Phòng VIP 401..." class="form-control-admin">
                     </div>
 
                     <div class="form-group-admin" style="margin-bottom: 0;">
                         <label class="form-label-admin">Số Phòng *</label>
                         <input type="text" name="room_number" id="edit_room_number" required class="form-control-admin">
                     </div>
+                </div>
 
+                <!-- HÀNG 2: HẠNG PHÒNG & TÊN PHÒNG -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
                     <div class="form-group-admin" style="margin-bottom: 0;">
                         <label class="form-label-admin">Hạng Phòng *</label>
                         <select name="room_type_id" id="edit_room_type_id" required class="form-control-admin">
@@ -557,8 +561,14 @@ $baseUrl = Config::getBaseUrl();
                             <?php endforeach; ?>
                         </select>
                     </div>
+
+                    <div class="form-group-admin" style="margin-bottom: 0;">
+                        <label class="form-label-admin">Tên Phòng</label>
+                        <input type="text" name="name" id="edit_name" placeholder="Ví dụ: Phòng VIP 401..." class="form-control-admin">
+                    </div>
                 </div>
 
+                <!-- HÀNG 3: TẦNG & SỐ NGƯỜI TỐI ĐA -->
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
                     <div class="form-group-admin" style="margin-bottom: 0;">
                         <label class="form-label-admin">Tầng *</label>
