@@ -41,6 +41,23 @@ class PaymentModel extends DB {
     }
 
     /**
+     * Kiểm tra xem đơn đặt phòng này đã có giao dịch thành công ghi nhận chưa
+     */
+    public function hasSuccessfulPayment(int $bookingId): bool {
+        $sql = "SELECT id FROM payments WHERE booking_id = :id AND status = 'success' LIMIT 1";
+        $row = DB::fetchOne($sql, [':id' => $bookingId]);
+        return !empty($row);
+    }
+
+    /**
+     * Lấy giao dịch theo mã giao dịch của VNPay
+     */
+    public function getByTransactionId(string $transactionId): ?array {
+        $sql = "SELECT * FROM payments WHERE transaction_id = :txn LIMIT 1";
+        return DB::fetchOne($sql, [':txn' => $transactionId]);
+    }
+
+    /**
      * Lấy danh sách giao dịch gần nhất cho Quản trị viên
      */
     public function getRecentPayments(int $limit = 10): array {

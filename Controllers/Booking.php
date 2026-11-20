@@ -231,7 +231,9 @@ class Booking extends Controller {
 
         // Điều hướng theo phương thức thanh toán
         if ($paymentMethod === 'vnpay') {
-            $this->redirect("payment/create/{$bookingCode}");
+            $bankCode = trim($_POST['bank_code'] ?? '');
+            $suffix = !empty($bankCode) ? "?bank_code=" . urlencode($bankCode) : "";
+            $this->redirect("payment/create/{$bookingCode}{$suffix}");
         } else {
             Session::setFlash('success', "Đặt phòng thành công! Mã đặt phòng của quý khách là {$bookingCode}.");
             $this->redirect("payment/result?code={$bookingCode}&status=success");

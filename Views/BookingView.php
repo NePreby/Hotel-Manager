@@ -68,13 +68,26 @@ $typeNameText = match($bookingType) {
 
                 <div style="display: flex; flex-direction: column; gap: 16px;">
                     <!-- OPTION 1: VNPAY -->
-                    <label style="display: flex; align-items: flex-start; gap: 16px; padding: 20px; border: 2px solid var(--secondary); background: var(--secondary-light); border-radius: var(--radius-md); cursor: pointer;">
-                        <input type="radio" name="payment_method" value="vnpay" checked style="margin-top: 4px;">
-                        <div>
-                            <strong style="display: block; font-size: 16px; color: var(--primary);">Thanh Toán Trực Tuyến Qua VNPay Sandbox (Khuyên dùng)</strong>
-                            <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">Hỗ trợ thẻ ATM nội địa, ứng dụng Mobile Banking quét mã VNPAY-QR, thẻ tín dụng Visa/MasterCard bảo mật tuyệt đối.</p>
-                        </div>
-                    </label>
+                    <div style="border: 2px solid var(--secondary); background: var(--secondary-light); border-radius: var(--radius-md); padding: 20px;">
+                        <label style="display: flex; align-items: flex-start; gap: 16px; cursor: pointer; margin-bottom: 0;">
+                            <input type="radio" name="payment_method" value="vnpay" checked style="margin-top: 4px;" id="pm_vnpay">
+                            <div style="flex: 1;">
+                                <strong style="display: block; font-size: 16px; color: var(--primary);">Thanh Toán Trực Tuyến Qua VNPay Sandbox (Khuyên dùng)</strong>
+                                <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px; margin-bottom: 12px;">Hỗ trợ thẻ ATM nội địa, ứng dụng Mobile Banking quét mã VNPAY-QR, thẻ tín dụng Visa/MasterCard bảo mật tuyệt đối.</p>
+                                
+                                <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+                                    <label style="font-size: 12px; font-weight: 600; color: var(--text-muted); margin: 0;">Hình thức cổng:</label>
+                                    <select name="bank_code" class="form-control" style="max-width: 280px; padding: 6px 12px; font-size: 13px; height: auto;">
+                                        <option value="">Cổng VNPay (Khách tự chọn QR / Thẻ / App)</option>
+                                        <option value="NCB">Ngân hàng NCB (Thẻ Test Sandbox)</option>
+                                        <option value="VNPAYQR">Quét mã VNPAY-QR</option>
+                                        <option value="VNBANK">Thẻ ATM / Tài khoản ngân hàng</option>
+                                        <option value="INTCARD">Thẻ quốc tế (Visa / MasterCard / JCB)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
 
                     <!-- OPTION 2: TIỀN MẶT -->
                     <label style="display: flex; align-items: flex-start; gap: 16px; padding: 20px; border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius-md); cursor: pointer;">

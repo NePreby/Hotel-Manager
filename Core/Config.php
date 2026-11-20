@@ -36,13 +36,19 @@ class Config {
     }
 
     // 3. Cấu hình Cổng thanh toán VNPay Sandbox
-    public const VNP_TMN_CODE = '2QXUI4B4'; // Mã test Sandbox tiêu chuẩn của VNPay
-    public const VNP_HASH_SECRET = 'RAHGSJSUY2TBGUSXSRZDKYAZBGNYUXBN'; // Khóa bí mật hash SHA512 Sandbox
+    // Bộ mã kết nối Sandbox tiêu chuẩn theo mô hình MVC mẫu (OFJCAJU7):
+    public const VNP_TMN_CODE = 'OFJCAJU7'; // Mã định danh Merchant kết nối (Terminal Id)
+    public const VNP_HASH_SECRET = 'UZTIHFIJBCMDUUVKTKBLXAYUIMLOWQRC'; // Khóa bí mật hash SHA-512 Sandbox
     public const VNP_URL = 'https://sandbox.vnpayment.vn/paymentv2/vpcpay.html';
     public const VNP_API_URL = 'https://sandbox.vnpayment.vn/merchant_webapi/api/transaction';
 
-    // URL phản hồi sau khi khách thanh toán xong trên VNPay
+    // URL phản hồi sau khi khách thanh toán xong trên VNPay (Return URL)
     public static function getVnpReturnUrl(): string {
         return self::getBaseUrl() . 'payment/vnpay_return';
+    }
+
+    // URL Webhook tiếp nhận thông báo thanh toán ngầm giữa 2 máy chủ (IPN Webhook)
+    public static function getVnpIpnUrl(): string {
+        return self::getBaseUrl() . 'payment/vnpay_ipn';
     }
 }

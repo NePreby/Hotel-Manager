@@ -170,6 +170,48 @@ class BookingModel extends DB {
     }
 
     /**
+     * Xác nhận thanh toán thành công và ghi log giao dịch một cách nguyên tử (Transaction)
+     */
+    public function confirmPaymentSuccess(
+        int $bookingId, 
+        string $transactionId, 
+        string $bankCode, 
+        string $responseCode, 
+        float $amount, 
+        array $rawResponse = []
+    ): bool {
+        DB::beginTransaction();
+        try {
+            // 1. Cập nhật trạng thái đơn đặt phòng
+            $sqlBooking = "UPDATE bookings 
+                           SET payment_status = 'paid', booking_status = 'confirmed' 
+                           WHERE id = :id";
+            DB::execute($sqlBooking, [':id' => $bookingId]);
+
+            // 2. Ghi nhật ký thanh toán nếu chưa tồn tại
+            $sqlPayment = "INSERT INTO payments (booking_id, payment_method, transaction_id, vnp_response_code, 
+                                                 vnp_bank_code, amount, status, raw_response)
+                           VALUES (:booking_id, 'vnpay', :transaction_id, :vnp_response_code, 
+                                   :vnp_bank_code, :amount, 'success', :raw_response)";
+            DB::execute($sqlPayment, [
+                ':booking_id'        => $bookingId,
+                ':transaction_id'    => $transactionId,
+                ':vnp_response_code' => $responseCode,
+                ':vnp_bank_code'     => $bankCode,
+                ':amount'            => $amount,
+                ':raw_response'      => json_encode($rawResponse, JSON_UNESCAPED_UNICODE)
+            ]);
+
+            DB::commit();
+            return true;
+        } catch (\Exception $e) {
+            DB::rollBack();
+            error_log("Lỗi xác nhận thanh toán đặt phòng: " . $e->getMessage());
+            return false;
+        }
+    }
+
+    /**
      * Gán phòng vật lý cho đơn đặt phòng
      */
     public function assignRoom(int $bookingId, int $roomId): bool {
