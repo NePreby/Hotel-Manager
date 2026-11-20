@@ -14,11 +14,11 @@ $baseUrl = Config::getBaseUrl();
                 </div>
 
                 <div class="footer-col">
-                    <h4>Khám Phá Phòng Nghỉ</h4>
+                    <h4>Khám Phá &amp; Trải Nghiệm</h4>
                     <ul class="footer-links">
-                        <li><a href="<?= $baseUrl ?>room?keyword=VIP">Phòng VIP Sang Trọng</a></li>
-                        <li><a href="<?= $baseUrl ?>room?keyword=Standard">Phòng Standard Tiện Nghi</a></li>
-                        <li><a href="<?= $baseUrl ?>room">Tất Cả Buồng Phòng</a></li>
+                        <li><a href="<?= $baseUrl ?>room">Danh Sách Phòng</a></li>
+                        <li><a href="<?= $baseUrl ?>service">Dịch Vụ &amp; Tiện Ích</a></li>
+                        <li><a href="<?= $baseUrl ?>about">Về Hotel Manager</a></li>
                     </ul>
                 </div>
 

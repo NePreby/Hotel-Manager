@@ -162,7 +162,8 @@ require_once __DIR__ . '/Layout/ClientHeader.php';
                     <p style="font-size: 12.5px; color: var(--text-muted); margin-top: 4px;">Bờ cát trắng mịn, an ninh riêng tư tuyệt đối.</p>
                 </div>
             </div>
-            <div style="margin-top: 24px;">
+            <div style="margin-top: 24px; display: flex; gap: 14px; flex-wrap: wrap;">
+                <a href="<?= $baseUrl ?>about" class="btn btn-outline">Tìm Hiểu Về Hotel Manager &rarr;</a>
                 <a href="<?= $baseUrl ?>room" class="btn btn-gold">Đặt Phòng Nghỉ Ngay &rarr;</a>
             </div>
         </div>
@@ -173,6 +174,12 @@ require_once __DIR__ . '/Layout/ClientHeader.php';
                 <p style="font-size: 13.5px; margin-top: 6px; line-height: 1.4;"><?= htmlspecialchars($hotel['address'] ?? 'Võ Nguyên Giáp, Ngũ Hành Sơn, Đà Nẵng') ?></p>
             </div>
         </div>
+    </div>
+
+    <div style="text-align: center; margin-top: 36px;">
+        <a href="<?= $baseUrl ?>about" class="btn btn-outline" style="padding: 12px 32px; font-weight: 700;">
+            Xem Thêm Lịch Sử &amp; Kiến Trúc Hotel Manager &rarr;
+        </a>
     </div>
 </section>
 
@@ -223,6 +230,12 @@ require_once __DIR__ . '/Layout/ClientHeader.php';
                 <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5;">Cocktail đặc chế độc quyền cùng âm nhạc Jazz acoustic trên tầng cao.</p>
             </div>
         </div>
+    </div>
+
+    <div style="text-align: center; margin-top: 36px;">
+        <a href="<?= $baseUrl ?>service" class="btn btn-outline" style="padding: 12px 32px; font-weight: 700;">
+            Khám Phá Toàn Bộ Dịch Vụ &amp; Tiện Ích Độc Quyền &rarr;
+        </a>
     </div>
 </section>
 
