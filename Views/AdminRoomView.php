@@ -194,10 +194,7 @@ $baseUrl = Config::getBaseUrl();
                         </div>
 
                         <div>
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                                <label class="form-label-admin" style="margin-bottom: 0;">Hạng Phòng *</label>
-                                <button type="button" id="btnOpenManageTypes" style="background: none; border: none; color: var(--admin-gold); font-size: 11px; font-weight: 700; cursor: pointer; text-decoration: underline;">⚙ Quản lý Hạng</button>
-                            </div>
+                            <label class="form-label-admin">Hạng Phòng *</label>
                             <select name="room_type_id" id="add_room_type_id" required class="form-control-admin">
                                 <option value="">-- Chọn Hạng Phòng --</option>
                                 <?php foreach ($roomTypes as $rt): ?>
@@ -571,94 +568,6 @@ $baseUrl = Config::getBaseUrl();
     </div>
 </div>
 
-<!-- MODAL: QUẢN LÝ HẠNG PHÒNG (DANH SÁCH & THÊM HẠNG MỚI) -->
-<div id="manageTypesModal" class="modal-overlay">
-    <div class="modal-box" style="max-width: 640px;">
-        <div class="modal-header">
-            <h3 class="modal-title">Quản Lý Các Hạng Phòng (Hotel Manager)</h3>
-            <button type="button" class="modal-close-btn" id="typesModalCloseBtn">&times;</button>
-        </div>
-        <div class="modal-body">
-            <!-- DANH SÁCH HẠNG PHÒNG HIỆN CÓ -->
-            <h4 style="font-size: 14px; font-weight: 700; color: var(--admin-navy); margin-bottom: 10px;">Các Hạng Phòng Đang Hoạt Động</h4>
-            <div style="border: 1px solid var(--admin-border); border-radius: 8px; overflow: hidden; margin-bottom: 24px;">
-                <table class="admin-table" style="margin: 0; font-size: 13px;">
-                    <thead style="background: #F8FAFC;">
-                        <tr>
-                            <th>Hạng Phòng</th>
-                            <th>Giá Niêm Yết</th>
-                            <th>Số Buồng Phòng</th>
-                            <th style="text-align: right;">Hành Động</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($roomTypes as $rt): ?>
-                            <?php 
-                                $typeRooms = array_filter($rooms, fn($r) => $r['room_type_id'] == $rt['id']);
-                                $cntRooms = count($typeRooms);
-                            ?>
-                            <tr>
-                                <td>
-                                    <strong style="color: var(--admin-navy); font-size: 14px;"><?= htmlspecialchars($rt['name']) ?></strong>
-                                </td>
-                                <td>
-                                    <span style="color: var(--admin-gold); font-weight: 700;"><?= Helper::formatVND($rt['base_price']) ?></span> / đêm
-                                </td>
-                                <td>
-                                    <span style="background: #F1F5F9; padding: 2px 8px; border-radius: 12px; font-weight: 600; font-size: 12px;"><?= $cntRooms ?> phòng</span>
-                                </td>
-                                <td style="text-align: right;">
-                                    <?php if ($cntRooms === 0): ?>
-                                        <form action="<?= $baseUrl ?>adminRoom/delete_type" method="POST" style="margin: 0; display: inline;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa hạng phòng này?');">
-                                            <input type="hidden" name="id" value="<?= $rt['id'] ?>">
-                                            <button type="submit" class="btn-action-sm btn-action-delete" style="padding: 4px 8px; font-size: 11px;">Xóa</button>
-                                        </form>
-                                    <?php else: ?>
-                                        <span style="font-size: 11px; color: var(--admin-text-muted);">Đang gán <?= $cntRooms ?> phòng</span>
-                                    <?php endif; ?>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
-
-            <!-- FORM THÊM HẠNG PHÒNG MỚI -->
-            <div style="background: #F8FAFC; border: 1px dashed var(--admin-border); border-radius: 10px; padding: 18px;">
-                <h4 style="font-size: 13.5px; font-weight: 700; color: var(--admin-navy); margin-bottom: 12px;">+ Thêm Hạng Phòng Mới (Tag Phân Loại)</h4>
-                <form action="<?= $baseUrl ?>adminRoom/store_type" method="POST">
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
-                        <div>
-                            <label class="form-label-admin">Tên Hạng Phòng *</label>
-                            <input type="text" name="name" required placeholder="Ví dụ: Deluxe, Suite..." class="form-control-admin" style="padding: 8px 12px; font-size: 13px;">
-                        </div>
-                        <div>
-                            <label class="form-label-admin">Giá Cơ Bản / Đêm (VNĐ) *</label>
-                            <input type="number" name="base_price" required placeholder="Ví dụ: 1800000" min="100000" step="50000" class="form-control-admin" style="padding: 8px 12px; font-size: 13px;">
-                        </div>
-                    </div>
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
-                        <div>
-                            <label class="form-label-admin">Loại Giường Mặc Định</label>
-                            <input type="text" name="bed_type" value="1 King Bed" class="form-control-admin" style="padding: 8px 12px; font-size: 13px;">
-                        </div>
-                        <div>
-                            <label class="form-label-admin">Hướng Nhìn (View) Mặc Định</label>
-                            <input type="text" name="view_direction" value="Ocean View" class="form-control-admin" style="padding: 8px 12px; font-size: 13px;">
-                        </div>
-                    </div>
-                    <div style="text-align: right;">
-                        <button type="submit" class="btn-admin btn-admin-gold" style="padding: 8px 20px; font-size: 13px; font-weight: 700;">+ Thêm Hạng Phòng</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-        <div class="modal-footer">
-            <button type="button" class="btn-admin btn-admin-outline" id="typesModalDoneBtn">Đóng</button>
-        </div>
-    </div>
-</div>
-
 <script>
 const baseUrl = <?= json_encode($baseUrl) ?>;
 
@@ -725,19 +634,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (roomCloseBtn) roomCloseBtn.addEventListener('click', closeRoomModal);
     if (roomCancelBtn) roomCancelBtn.addEventListener('click', closeRoomModal);
     if (roomModal) roomModal.addEventListener('click', e => { if (e.target === roomModal) closeRoomModal(); });
-    // 3. MODAL QUẢN LÝ HẠNG PHÒNG
-    const typesModal = document.getElementById('manageTypesModal');
-    const openTypesBtn = document.getElementById('btnOpenManageTypes');
-    const closeTypesBtn = document.getElementById('typesModalCloseBtn');
-    const doneTypesBtn = document.getElementById('typesModalDoneBtn');
-
-    if (openTypesBtn && typesModal) {
-        openTypesBtn.addEventListener('click', () => { typesModal.classList.add('open'); });
-    }
-    function closeTypesModal() { if (typesModal) typesModal.classList.remove('open'); }
-    if (closeTypesBtn) closeTypesBtn.addEventListener('click', closeTypesModal);
-    if (doneTypesBtn) doneTypesBtn.addEventListener('click', closeTypesModal);
-    if (typesModal) typesModal.addEventListener('click', e => { if (e.target === typesModal) closeTypesModal(); });
 });
 </script>
 </body>
