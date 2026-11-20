@@ -18,20 +18,49 @@ $baseUrl = Config::getBaseUrl();
             background: #FEF3C7;
             color: #92400E;
             font-weight: 800;
-            padding: 4px 10px;
+            padding: 5px 12px;
             border-radius: 6px;
             font-size: 12px;
-            letter-spacing: 0.05em;
+            letter-spacing: 0.03em;
             border: 1px solid #FDE68A;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            white-space: nowrap;
+            line-height: 1.2;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
         }
         .badge-standard {
-            background: #E2E8F0;
+            background: #F1F5F9;
             color: #1E293B;
             font-weight: 800;
-            padding: 4px 10px;
+            padding: 5px 12px;
             border-radius: 6px;
             font-size: 12px;
-            letter-spacing: 0.05em;
+            letter-spacing: 0.03em;
+            border: 1px solid #CBD5E1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            white-space: nowrap;
+            line-height: 1.2;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        .badge-floor {
+            background: #F8FAFC;
+            color: #334155;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 12px;
+            border: 1px solid #E2E8F0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+            line-height: 1.2;
         }
 
         /* MODAL STYLES */
@@ -233,15 +262,15 @@ $baseUrl = Config::getBaseUrl();
                         <thead>
                             <tr>
                                 <th style="width: 70px;">Ảnh</th>
-                                <th>Tên Phòng &amp; Số Phòng</th>
-                                <th>Hạng Phòng</th>
-                                <th>Tầng</th>
-                                <th>Sức Chứa</th>
-                                <th>Bảng Giá</th>
-                                <th>Chi Tiết Không Gian</th>
-                                <th>Trạng Thái</th>
+                                <th style="min-width: 150px;">Tên Phòng &amp; Số Phòng</th>
+                                <th style="white-space: nowrap; width: 125px; text-align: center;">Hạng Phòng</th>
+                                <th style="white-space: nowrap; width: 90px; text-align: center;">Tầng</th>
+                                <th style="white-space: nowrap; width: 105px; text-align: center;">Sức Chứa</th>
+                                <th style="min-width: 135px;">Bảng Giá</th>
+                                <th style="min-width: 135px;">Chi Tiết Không Gian</th>
+                                <th style="white-space: nowrap; width: 130px; text-align: center;">Trạng Thái</th>
                                 <th>Ghi Chú</th>
-                                <th style="text-align: right;">Hành Động</th>
+                                <th style="text-align: right; white-space: nowrap; width: 130px;">Hành Động</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -272,16 +301,16 @@ $baseUrl = Config::getBaseUrl();
                                         <strong style="font-size: 14.5px; color: var(--admin-navy); display: block;"><?= htmlspecialchars($displayName) ?></strong>
                                         <span style="font-size: 12px; color: var(--admin-gold); font-weight: 700;">Buồng: <?= htmlspecialchars($rm['room_number']) ?></span>
                                     </td>
-                                    <td>
+                                    <td style="white-space: nowrap; text-align: center;">
                                         <span class="<?= $isVipRoom ? 'badge-vip' : 'badge-standard' ?>">
                                             <?= $isVipRoom ? '★ VIP' : '✦ Standard' ?>
                                         </span>
                                     </td>
-                                    <td>
-                                        <span style="background: #F1F5F9; padding: 4px 10px; border-radius: 4px; font-weight: 700; font-size: 12px;">Tầng <?= htmlspecialchars($rm['floor']) ?></span>
+                                    <td style="white-space: nowrap; text-align: center;">
+                                        <span class="badge-floor">Tầng <?= htmlspecialchars($rm['floor']) ?></span>
                                     </td>
-                                    <td>
-                                        <span style="font-weight: 600; color: var(--admin-navy); font-size: 13px;">
+                                    <td style="white-space: nowrap; text-align: center;">
+                                        <span style="font-weight: 600; color: var(--admin-navy); font-size: 13px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap;">
                                             👥 <?= htmlspecialchars($roomGuests) ?> khách
                                         </span>
                                     </td>
@@ -297,7 +326,7 @@ $baseUrl = Config::getBaseUrl();
                                         <?php if ($roomBed): ?><div>🛏 <?= htmlspecialchars($roomBed) ?></div><?php endif; ?>
                                         <?php if ($roomView): ?><div>🌅 <?= htmlspecialchars($roomView) ?></div><?php endif; ?>
                                     </td>
-                                    <td>
+                                    <td style="white-space: nowrap; text-align: center;">
                                         <span class="badge-status <?= htmlspecialchars($rm['status']) ?>">
                                             <?= Helper::translateStatus($rm['status']) ?>
                                         </span>
