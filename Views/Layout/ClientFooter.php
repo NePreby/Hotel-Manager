@@ -14,12 +14,12 @@ $baseUrl = Config::getBaseUrl();
                 </div>
 
                 <div class="footer-col">
-                    <h4>Hạng Phòng Nổi Bật</h4>
+                    <h4>Khám Phá &amp; Trải Nghiệm</h4>
                     <ul class="footer-links">
-                        <li><a href="<?= $baseUrl ?>room">Presidential Oceanfront Villa</a></li>
-                        <li><a href="<?= $baseUrl ?>room">Grand Sunset Pool Villa</a></li>
-                        <li><a href="<?= $baseUrl ?>room">Deluxe Ocean View Sanctuary</a></li>
-                        <li><a href="<?= $baseUrl ?>room">Superior Garden Terrace</a></li>
+                        <li><a href="<?= $baseUrl ?>about">Về Hotel Manager</a></li>
+                        <li><a href="<?= $baseUrl ?>service">Dịch Vụ &amp; Tiện Ích 5 Sao</a></li>
+                        <li><a href="<?= $baseUrl ?>room">Bộ Sưu Tập Hạng Phòng</a></li>
+                        <li><a href="<?= $baseUrl ?>room">Biệt Thự Hướng Biển</a></li>
                     </ul>
                 </div>
 

@@ -41,8 +41,8 @@ $baseUrl = Config::getBaseUrl();
                 <ul class="nav-links">
                     <li><a href="<?= $baseUrl ?>home" class="nav-link">Trang Chủ</a></li>
                     <li><a href="<?= $baseUrl ?>room" class="nav-link">Hạng Phòng &amp; Biệt Thự</a></li>
-                    <li><a href="<?= $baseUrl ?>home#services" class="nav-link">Dịch Vụ &amp; Tiện Ích</a></li>
-                    <li><a href="<?= $baseUrl ?>home#about" class="nav-link">Về Hotel Manager</a></li>
+                    <li><a href="<?= $baseUrl ?>service" class="nav-link">Dịch Vụ &amp; Tiện Ích</a></li>
+                    <li><a href="<?= $baseUrl ?>about" class="nav-link">Về Hotel Manager</a></li>
                 </ul>
             </nav>
 
