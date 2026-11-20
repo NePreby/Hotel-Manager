@@ -261,7 +261,7 @@ $baseUrl = Config::getBaseUrl();
 
                             <span class="room-cell-type"><?= htmlspecialchars($rm['room_type_name']) ?></span>
                             <span style="font-size: 11px; color: var(--admin-text-muted);">
-                                Tầng <?= htmlspecialchars($rm['floor']) ?> &bull; Hotel Manager
+                                Tầng <?= htmlspecialchars($rm['floor']) ?> &bull; 👥 <?= htmlspecialchars($rm['effective_guests'] ?? $rm['max_guests'] ?? 2) ?> khách
                             </span>
 
                             <?php if (!empty($rm['notes'])): ?>

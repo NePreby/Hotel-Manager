@@ -9,10 +9,19 @@ use Core\DB;
 
 class RoomModel {
     /**
-     * Lấy toàn bộ danh sách phòng vật lý phục vụ sơ đồ buồng phòng
+     * Lấy toàn bộ danh sách phòng vật lý phục vụ sơ đồ buồng phòng & quản lý phòng
      */
     public function getAllWithDetails(): array {
-        $sql = "SELECT r.*, rt.name AS room_type_name, rt.base_price, h.name AS hotel_name 
+        $sql = "SELECT r.*, 
+                       rt.name AS room_type_name, 
+                       rt.base_price, 
+                       h.name AS hotel_name,
+                       COALESCE(r.price, rt.base_price) AS effective_price,
+                       COALESCE(NULLIF(r.image_url, ''), (SELECT ri.image_url FROM room_images ri WHERE ri.room_type_id = rt.id AND ri.is_primary = 1 LIMIT 1), 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=800&auto=format&fit=crop&q=80') AS effective_image,
+                       COALESCE(r.max_guests, (rt.capacity_adults + rt.capacity_children)) AS effective_guests,
+                       COALESCE(NULLIF(r.bed_type, ''), rt.bed_type) AS effective_bed_type,
+                       COALESCE(r.size_m2, rt.size_m2) AS effective_size_m2,
+                       COALESCE(NULLIF(r.view_direction, ''), rt.view_direction) AS effective_view_direction
                 FROM rooms r
                 INNER JOIN room_types rt ON r.room_type_id = rt.id
                 INNER JOIN hotels h ON rt.hotel_id = h.id
@@ -92,11 +101,11 @@ class RoomModel {
     }
 
     /**
-     * Tạo thêm phòng vật lý mới
+     * Tạo thêm phòng vật lý mới với đầy đủ thông số tùy chỉnh riêng của phòng
      */
     public function create(array $data): int {
-        $sql = "INSERT INTO rooms (room_type_id, room_number, floor, status, notes) 
-                VALUES (:room_type_id, :room_number, :floor, :status, :notes)";
+        $sql = "INSERT INTO rooms (room_type_id, room_number, floor, max_guests, price, image_url, bed_type, size_m2, view_direction, status, notes) 
+                VALUES (:room_type_id, :room_number, :floor, :max_guests, :price, :image_url, :bed_type, :size_m2, :view_direction, :status, :notes)";
         DB::execute($sql, $data);
         return (int)DB::lastInsertId();
     }
@@ -105,7 +114,17 @@ class RoomModel {
      * Lấy chi tiết một phòng vật lý theo ID kèm thông tin loại phòng và khách sạn
      */
     public function getById(int $id): ?array {
-        $sql = "SELECT r.*, rt.name AS room_type_name, rt.hotel_id, h.name AS hotel_name 
+        $sql = "SELECT r.*, 
+                       rt.name AS room_type_name, 
+                       rt.hotel_id, 
+                       rt.base_price AS default_base_price,
+                       h.name AS hotel_name,
+                       COALESCE(r.price, rt.base_price) AS effective_price,
+                       COALESCE(NULLIF(r.image_url, ''), (SELECT ri.image_url FROM room_images ri WHERE ri.room_type_id = rt.id AND ri.is_primary = 1 LIMIT 1)) AS effective_image,
+                       COALESCE(r.max_guests, (rt.capacity_adults + rt.capacity_children)) AS effective_guests,
+                       COALESCE(NULLIF(r.bed_type, ''), rt.bed_type) AS effective_bed_type,
+                       COALESCE(r.size_m2, rt.size_m2) AS effective_size_m2,
+                       COALESCE(NULLIF(r.view_direction, ''), rt.view_direction) AS effective_view_direction
                 FROM rooms r
                 INNER JOIN room_types rt ON r.room_type_id = rt.id
                 INNER JOIN hotels h ON rt.hotel_id = h.id
@@ -127,23 +146,35 @@ class RoomModel {
     }
 
     /**
-     * Cập nhật thông tin phòng vật lý (số phòng, loại phòng, tầng, trạng thái, ghi chú)
+     * Cập nhật thông tin phòng vật lý (số phòng, loại phòng, tầng, số người, giá, ảnh, giường, diện tích, view, trạng thái, ghi chú)
      */
     public function update(int $id, array $data): bool {
         $sql = "UPDATE rooms 
-                SET room_type_id = :room_type_id,
-                    room_number = :room_number,
-                    floor = :floor,
-                    status = :status,
-                    notes = :notes
+                SET room_type_id   = :room_type_id,
+                    room_number    = :room_number,
+                    floor          = :floor,
+                    max_guests     = :max_guests,
+                    price          = :price,
+                    image_url      = :image_url,
+                    bed_type       = :bed_type,
+                    size_m2        = :size_m2,
+                    view_direction = :view_direction,
+                    status         = :status,
+                    notes          = :notes
                 WHERE id = :id";
         $params = [
-            ':id'           => $id,
-            ':room_type_id' => (int)$data['room_type_id'],
-            ':room_number'  => $data['room_number'],
-            ':floor'        => (int)$data['floor'],
-            ':status'       => $data['status'],
-            ':notes'        => $data['notes'] ?? ''
+            ':id'             => $id,
+            ':room_type_id'   => (int)$data['room_type_id'],
+            ':room_number'    => $data['room_number'],
+            ':floor'          => (int)$data['floor'],
+            ':max_guests'     => (int)($data['max_guests'] ?? 2),
+            ':price'          => !empty($data['price']) ? (float)$data['price'] : null,
+            ':image_url'      => !empty($data['image_url']) ? $data['image_url'] : null,
+            ':bed_type'       => !empty($data['bed_type']) ? $data['bed_type'] : null,
+            ':size_m2'        => !empty($data['size_m2']) ? (int)$data['size_m2'] : null,
+            ':view_direction' => !empty($data['view_direction']) ? $data['view_direction'] : null,
+            ':status'         => $data['status'],
+            ':notes'          => $data['notes'] ?? ''
         ];
         return DB::execute($sql, $params) > 0;
     }
