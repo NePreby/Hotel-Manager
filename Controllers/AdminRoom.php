@@ -239,95 +239,62 @@ class AdminRoom extends Controller {
     }
 
     /**
-     * Cập nhật thông số Hạng phòng (Giá/đêm, Loại giường, Diện tích, Mô tả cho VIP hoặc Standard)
+     * Thêm mới một Hạng phòng (Phân loại phòng cho khách sạn Hotel Manager)
      */
-    public function update_type(): void {
+    public function store_type(): void {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $id = (int)($_POST['id'] ?? 0);
             $name = trim($_POST['name'] ?? '');
             $basePrice = (float)($_POST['base_price'] ?? 0);
-            $sizeM2 = (int)($_POST['size_m2'] ?? 40);
             $bedType = trim($_POST['bed_type'] ?? '1 King Bed');
-            $capacityAdults = (int)($_POST['capacity_adults'] ?? 2);
-            $capacityChildren = (int)($_POST['capacity_children'] ?? 1);
             $viewDirection = trim($_POST['view_direction'] ?? 'Ocean View');
-            $description = trim($_POST['description'] ?? '');
-            $primaryImage = trim($_POST['primary_image'] ?? '');
+            $sizeM2 = (int)($_POST['size_m2'] ?? 40);
 
-            if ($id <= 0 || empty($name) || $basePrice <= 0) {
-                Session::setFlash('error', "Dữ liệu cập nhật hạng phòng không hợp lệ.");
+            if (empty($name) || $basePrice <= 0) {
+                Session::setFlash('error', "Tên hạng phòng và giá cơ bản không được để trống.");
                 $this->redirect('adminRoom');
                 return;
             }
 
             $roomTypeModel = new RoomTypeModel();
-            $roomTypeModel->update($id, [
+            $roomTypeModel->create([
+                'hotel_id'          => 1,
                 'name'              => $name,
-                'description'       => $description,
                 'base_price'        => $basePrice,
-                'capacity_adults'   => max(1, $capacityAdults),
-                'capacity_children' => max(0, $capacityChildren),
                 'bed_type'          => $bedType,
-                'size_m2'           => max(15, $sizeM2),
                 'view_direction'    => $viewDirection,
-                'status'            => 'active',
-                'primary_image'     => $primaryImage
+                'size_m2'           => $sizeM2,
+                'capacity_adults'   => 2,
+                'capacity_children' => 1,
+                'status'            => 'active'
             ]);
 
-            Session::setFlash('success', "Đã cập nhật thông tin hạng phòng {$name} thành công.");
+            Session::setFlash('success', "Đã thêm hạng phòng \"{$name}\" vào hệ thống Hotel Manager.");
         }
         $this->redirect('adminRoom');
     }
 
     /**
-     * Thêm ảnh vào thư viện của hạng phòng (VIP hoặc Standard)
+     * Xóa hạng phòng (Chỉ cho phép nếu không có buồng phòng vật lý nào đang sử dụng)
      */
-    public function add_image(): void {
+    public function delete_type(): void {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $roomTypeId = (int)($_POST['room_type_id'] ?? 0);
-            $imageUrl = trim($_POST['image_url'] ?? '');
-            $isPrimary = !empty($_POST['is_primary']);
+            $id = (int)($_POST['id'] ?? 0);
 
-            if ($roomTypeId <= 0 || empty($imageUrl)) {
-                Session::setFlash('error', "Đường dẫn ảnh không được để trống.");
+            if ($id <= 0) {
+                Session::setFlash('error', "Mã hạng phòng không hợp lệ.");
                 $this->redirect('adminRoom');
                 return;
             }
 
             $roomTypeModel = new RoomTypeModel();
-            $roomTypeModel->addImage($roomTypeId, $imageUrl, $isPrimary, 'Ảnh buồng phòng');
-            Session::setFlash('success', "Đã thêm ảnh vào bộ sưu tập phòng thành công.");
-        }
-        $this->redirect('adminRoom');
-    }
-
-    /**
-     * Xóa ảnh khỏi thư viện
-     */
-    public function delete_image(): void {
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $imageId = (int)($_POST['image_id'] ?? 0);
-            if ($imageId > 0) {
-                $roomTypeModel = new RoomTypeModel();
-                $roomTypeModel->deleteImage($imageId);
-                Session::setFlash('success', "Đã xóa ảnh khỏi thư viện thành công.");
+            if ($roomTypeModel->hasPhysicalRooms($id)) {
+                Session::setFlash('error', "Không thể xóa hạng phòng này vì đang có buồng phòng vật lý đang được gán. Vui lòng chuyển hạng cho các phòng trước khi xóa.");
+                $this->redirect('adminRoom');
+                return;
             }
-        }
-        $this->redirect('adminRoom');
-    }
 
-    /**
-     * Đặt ảnh làm ảnh đại diện chính (Primary Thumbnail)
-     */
-    public function set_primary_image(): void {
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $roomTypeId = (int)($_POST['room_type_id'] ?? 0);
-            $imageId = (int)($_POST['image_id'] ?? 0);
-            if ($roomTypeId > 0 && $imageId > 0) {
-                $roomTypeModel = new RoomTypeModel();
-                $roomTypeModel->setPrimaryImage($roomTypeId, $imageId);
-                Session::setFlash('success', "Đã đổi ảnh đại diện chính của hạng phòng.");
-            }
+            $roomTypeModel->delete($id);
+            Session::setFlash('success', "Đã xóa hạng phòng khỏi hệ thống.");
         }
         $this->redirect('adminRoom');
     }
