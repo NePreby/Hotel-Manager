@@ -202,23 +202,23 @@ $baseUrl = Config::getBaseUrl();
                 <div class="card-header">
                     <div>
                         <h3 class="card-title">Thêm Phòng Vật Lý Mới Vào Hệ Thống</h3>
-                        <p style="font-size: 13px; color: var(--admin-text-muted); margin-top: 4px;">Khởi tạo số phòng, gắn với hạng phòng của khách sạn và đặt trạng thái ban đầu.</p>
+                        <p style="font-size: 13px; color: var(--admin-text-muted); margin-top: 4px;">Khởi tạo số buồng phòng của khách sạn Hotel Manager, chọn tầng và đặt trạng thái ban đầu.</p>
                     </div>
                 </div>
                 <form action="<?= $baseUrl ?>adminRoom/store" method="POST" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)) auto; gap: 16px; align-items: flex-end;">
                     <div>
-                        <label class="form-label-admin">Hạng Phòng &amp; Khách Sạn *</label>
+                        <label class="form-label-admin">Hạng Phòng (Hotel Manager) *</label>
                         <select name="room_type_id" required class="form-control-admin">
                             <option value="">-- Chọn Hạng Phòng --</option>
                             <?php foreach ($roomTypes as $rt): ?>
-                                <option value="<?= $rt['id'] ?>"><?= htmlspecialchars($rt['name']) ?> (<?= htmlspecialchars($rt['hotel_name']) ?>)</option>
+                                <option value="<?= $rt['id'] ?>"><?= htmlspecialchars($rt['name']) ?> (<?= Helper::formatVND($rt['base_price']) ?>)</option>
                             <?php endforeach; ?>
                         </select>
                     </div>
 
                     <div>
                         <label class="form-label-admin">Số Phòng (Mã Buồng) *</label>
-                        <input type="text" name="room_number" required placeholder="Ví dụ: P.305, Villa-02" class="form-control-admin">
+                        <input type="text" name="room_number" required placeholder="Ví dụ: P.205, Villa-01" class="form-control-admin">
                     </div>
 
                     <div>
@@ -260,11 +260,11 @@ $baseUrl = Config::getBaseUrl();
             <div class="card" style="margin-bottom: 20px; padding: 16px 20px;">
                 <div style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap; justify-content: space-between;">
                     <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
-                        <span style="font-size: 13px; font-weight: 700; color: var(--admin-navy);">Lọc theo khách sạn:</span>
-                        <select id="admin_hotel_filter" class="form-control-admin" style="width: auto; min-width: 280px; padding: 8px 12px;">
-                            <option value="all">-- Toàn bộ 20 khu nghỉ dưỡng --</option>
-                            <?php foreach ($hotels as $h): ?>
-                                <option value="<?= htmlspecialchars($h['name']) ?>"><?= htmlspecialchars($h['name']) ?></option>
+                        <span style="font-size: 13px; font-weight: 700; color: var(--admin-navy);">Lọc theo hạng phòng:</span>
+                        <select id="admin_roomtype_filter" class="form-control-admin" style="width: auto; min-width: 260px; padding: 8px 12px;">
+                            <option value="all">-- Tất cả các hạng phòng --</option>
+                            <?php foreach ($roomTypes as $rt): ?>
+                                <option value="<?= htmlspecialchars($rt['name']) ?>"><?= htmlspecialchars($rt['name']) ?></option>
                             <?php endforeach; ?>
                         </select>
 
@@ -273,7 +273,7 @@ $baseUrl = Config::getBaseUrl();
                     </div>
 
                     <div style="font-size: 13px; color: var(--admin-text-muted);">
-                        Tổng cộng: <strong style="color: var(--admin-navy); font-size: 15px;"><?= count($rooms) ?></strong> buồng phòng
+                        Khách sạn: <strong style="color: var(--admin-navy);"><?= htmlspecialchars($hotel['name'] ?? 'Hotel Manager') ?></strong> &bull; Tổng: <strong style="color: var(--admin-navy); font-size: 15px;"><?= count($rooms) ?></strong> buồng phòng
                     </div>
                 </div>
             </div>
@@ -289,7 +289,6 @@ $baseUrl = Config::getBaseUrl();
                             <thead>
                                 <tr>
                                     <th>Số Phòng</th>
-                                    <th>Khách Sạn &amp; Khu Vực</th>
                                     <th>Hạng Phòng</th>
                                     <th>Tầng</th>
                                     <th>Trạng Thái</th>
@@ -300,21 +299,18 @@ $baseUrl = Config::getBaseUrl();
                             <tbody>
                                 <?php if (empty($rooms)): ?>
                                     <tr>
-                                        <td colspan="7" style="text-align: center; padding: 36px; color: var(--admin-text-muted);">Chưa có phòng vật lý nào trong hệ thống.</td>
+                                        <td colspan="6" style="text-align: center; padding: 36px; color: var(--admin-text-muted);">Chưa có phòng vật lý nào trong hệ thống.</td>
                                     </tr>
                                 <?php else: ?>
                                     <?php foreach ($rooms as $rm): ?>
                                         <tr class="room-row-item" 
-                                            data-hotel="<?= htmlspecialchars($rm['hotel_name']) ?>" 
+                                            data-roomtype="<?= htmlspecialchars($rm['room_type_name']) ?>" 
                                             data-room-number="<?= htmlspecialchars(strtolower($rm['room_number'])) ?>">
                                             <td>
                                                 <strong style="font-size: 15px; color: var(--admin-navy);">P. <?= htmlspecialchars($rm['room_number']) ?></strong>
                                             </td>
                                             <td>
-                                                <span style="font-weight: 600; color: var(--admin-text);"><?= htmlspecialchars($rm['hotel_name']) ?></span>
-                                            </td>
-                                            <td>
-                                                <span style="color: var(--admin-text-muted);"><?= htmlspecialchars($rm['room_type_name']) ?></span>
+                                                <span style="font-weight: 600; color: var(--admin-text);"><?= htmlspecialchars($rm['room_type_name']) ?></span>
                                             </td>
                                             <td>
                                                 <span style="background: #F1F5F9; padding: 4px 10px; border-radius: 4px; font-weight: 600; font-size: 12px;">Tầng <?= htmlspecialchars($rm['floor']) ?></span>
@@ -365,7 +361,7 @@ $baseUrl = Config::getBaseUrl();
                     <div class="card-header">
                         <div>
                             <h3 class="card-title">Sơ Đồ Ma Trận Buồng Phòng Trực Quan</h3>
-                            <p style="font-size: 13px; color: var(--admin-text-muted); margin-top: 4px;">Theo dõi trạng thái thời gian thực và cập nhật nhanh buồng phòng.</p>
+                            <p style="font-size: 13px; color: var(--admin-text-muted); margin-top: 4px;">Theo dõi trạng thái thời gian thực và cập nhật nhanh buồng phòng của Hotel Manager.</p>
                         </div>
 
                         <!-- CHÚ THÍCH MÀU TRẠNG THÁI -->
@@ -380,7 +376,7 @@ $baseUrl = Config::getBaseUrl();
                     <div class="room-matrix-grid" id="admin_room_grid">
                         <?php foreach ($rooms as $rm): ?>
                             <div class="room-cell status-<?= htmlspecialchars($rm['status']) ?> admin-room-item" 
-                                 data-hotel="<?= htmlspecialchars($rm['hotel_name']) ?>"
+                                 data-roomtype="<?= htmlspecialchars($rm['room_type_name']) ?>"
                                  data-room-number="<?= htmlspecialchars(strtolower($rm['room_number'])) ?>">
                                 <div class="room-cell-header">
                                     <span class="room-cell-num">P. <?= htmlspecialchars($rm['room_number']) ?></span>
@@ -390,7 +386,7 @@ $baseUrl = Config::getBaseUrl();
                                 </div>
                                 <span class="room-cell-type"><?= htmlspecialchars($rm['room_type_name']) ?></span>
                                 <span style="font-size: 11px; color: var(--admin-text-muted);">
-                                    Tầng <?= htmlspecialchars($rm['floor']) ?> &bull; <?= htmlspecialchars($rm['hotel_name']) ?>
+                                    Tầng <?= htmlspecialchars($rm['floor']) ?> &bull; Hotel Manager
                                 </span>
 
                                 <!-- THAO TÁC NHANH TRÊN CARD -->
@@ -440,10 +436,10 @@ $baseUrl = Config::getBaseUrl();
 
             <div class="modal-body">
                 <div class="form-group-admin">
-                    <label class="form-label-admin">Hạng Phòng &amp; Khách Sạn *</label>
+                    <label class="form-label-admin">Hạng Phòng *</label>
                     <select name="room_type_id" id="edit_room_type_id" required class="form-control-admin">
                         <?php foreach ($roomTypes as $rt): ?>
-                            <option value="<?= $rt['id'] ?>"><?= htmlspecialchars($rt['name']) ?> (<?= htmlspecialchars($rt['hotel_name']) ?>)</option>
+                            <option value="<?= $rt['id'] ?>"><?= htmlspecialchars($rt['name']) ?> (<?= Helper::formatVND($rt['base_price']) ?>)</option>
                         <?php endforeach; ?>
                     </select>
                 </div>
@@ -486,7 +482,7 @@ $baseUrl = Config::getBaseUrl();
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-    // 1. CHUYỂN TAB ĐIỀU HƯỚNG (BẢNG DANH SÁCH VS SƠ ĐỒ MA TRẬN)
+    // 1. CHUYỂN TAB ĐIỀU HƯỚNG
     const tabBtns = document.querySelectorAll('.view-tab-btn');
     const tabPanes = document.querySelectorAll('.tab-pane');
 
@@ -502,34 +498,34 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 2. BỘ LỌC KHÁCH SẠN VÀ TÌM KIẾM SỐ PHÒNG
-    const filterSelect = document.getElementById('admin_hotel_filter');
+    // 2. BỘ LỌC HẠNG PHÒNG VÀ TÌM KIẾM SỐ PHÒNG
+    const filterSelect = document.getElementById('admin_roomtype_filter');
     const searchInput = document.getElementById('admin_room_search');
     const matrixItems = document.querySelectorAll('.admin-room-item');
     const tableRows = document.querySelectorAll('.room-row-item');
 
     function applyFilters() {
-        const selectedHotel = filterSelect ? filterSelect.value : 'all';
+        const selectedType = filterSelect ? filterSelect.value : 'all';
         const searchKeyword = searchInput ? searchInput.value.trim().toLowerCase() : '';
 
         // Lọc trên Ma trận
         matrixItems.forEach(item => {
-            const hotel = item.getAttribute('data-hotel');
+            const roomType = item.getAttribute('data-roomtype');
             const roomNum = item.getAttribute('data-room-number') || '';
-            const matchHotel = (selectedHotel === 'all' || hotel === selectedHotel);
+            const matchType = (selectedType === 'all' || roomType === selectedType);
             const matchSearch = (searchKeyword === '' || roomNum.includes(searchKeyword));
 
-            item.style.display = (matchHotel && matchSearch) ? 'flex' : 'none';
+            item.style.display = (matchType && matchSearch) ? 'flex' : 'none';
         });
 
         // Lọc trên Bảng chi tiết
         tableRows.forEach(row => {
-            const hotel = row.getAttribute('data-hotel');
+            const roomType = row.getAttribute('data-roomtype');
             const roomNum = row.getAttribute('data-room-number') || '';
-            const matchHotel = (selectedHotel === 'all' || hotel === selectedHotel);
+            const matchType = (selectedType === 'all' || roomType === selectedType);
             const matchSearch = (searchKeyword === '' || roomNum.includes(searchKeyword));
 
-            row.style.display = (matchHotel && matchSearch) ? '' : 'none';
+            row.style.display = (matchType && matchSearch) ? '' : 'none';
         });
     }
 

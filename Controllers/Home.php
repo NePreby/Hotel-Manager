@@ -1,6 +1,6 @@
 <?php
 // ==============================================================
-// CONTROLLER: HOME (TRANG CHỦ VÀ TÌM KIẾM NHANH)
+// CONTROLLER: HOME (TRANG CHỦ KHÁCH SẠN HOTEL MANAGER)
 // ==============================================================
 
 namespace Controllers;
@@ -14,13 +14,14 @@ class Home extends Controller {
         $hotelModel = new HotelModel();
         $roomTypeModel = new RoomTypeModel();
 
-        $hotels = $hotelModel->getAll();
-        $featuredRooms = $roomTypeModel->getAllWithFilter();
+        $hotel = $hotelModel->getHotelManager();
+        $allRooms = $roomTypeModel->getAllWithFilter();
 
         $this->view('HomeView', [
-            'pageTitle'     => 'Hotel Manager | Hệ thống Quản lý & Đặt phòng Khách sạn',
-            'hotels'        => $hotels,
-            'featuredRooms' => array_slice($featuredRooms, 0, 6)
+            'pageTitle'     => 'Hotel Manager | Khách Sạn & Khu Nghỉ Dưỡng 5 Sao Quốc Tế',
+            'hotel'         => $hotel,
+            'featuredRooms' => array_slice($allRooms, 0, 6),
+            'allRoomTypes'  => $allRooms
         ]);
     }
 }

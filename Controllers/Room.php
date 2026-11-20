@@ -1,6 +1,6 @@
 <?php
 // ==============================================================
-// CONTROLLER: ROOM (DANH SÁCH, TÌM KIẾM BỘ LỌC & CHI TIẾT PHÒNG)
+// CONTROLLER: ROOM (DANH SÁCH, TÌM KIẾM BỘ LỌC & CHI TIẾT PHÒNG HOTEL MANAGER)
 // ==============================================================
 
 namespace Controllers;
@@ -13,28 +13,29 @@ use Model\ReviewModel;
 
 class Room extends Controller {
     /**
-     * Danh sách phòng và bộ lọc đa tiêu chí
+     * Danh sách hạng phòng của Hotel Manager và bộ lọc tiêu chí
      */
     public function index(): void {
         $roomTypeModel = new RoomTypeModel();
         $hotelModel = new HotelModel();
 
         $filters = [
-            'city'      => $_GET['city'] ?? '',
-            'hotel_id'  => $_GET['hotel_id'] ?? '',
-            'max_price' => $_GET['max_price'] ?? '',
-            'guests'    => $_GET['guests'] ?? '',
-            'check_in'  => $_GET['check_in'] ?? '',
-            'check_out' => $_GET['check_out'] ?? ''
+            'keyword'        => $_GET['keyword'] ?? ($_GET['city'] ?? ''),
+            'bed_type'       => $_GET['bed_type'] ?? '',
+            'view_direction' => $_GET['view_direction'] ?? '',
+            'max_price'      => $_GET['max_price'] ?? '',
+            'guests'         => $_GET['guests'] ?? '',
+            'check_in'       => $_GET['check_in'] ?? '',
+            'check_out'      => $_GET['check_out'] ?? ''
         ];
 
         $rooms = $roomTypeModel->getAllWithFilter($filters);
-        $hotels = $hotelModel->getAll();
+        $hotel = $hotelModel->getHotelManager();
 
         $this->view('RoomListView', [
-            'pageTitle' => 'Danh sách Biệt thự & Phòng nghỉ | Hotel Manager',
+            'pageTitle' => 'Bộ Sưu Tập Hạng Phòng & Biệt Thự | Hotel Manager',
             'rooms'     => $rooms,
-            'hotels'    => $hotels,
+            'hotel'     => $hotel,
             'filters'   => $filters
         ]);
     }

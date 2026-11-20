@@ -34,16 +34,15 @@ $baseUrl = Config::getBaseUrl();
         <div class="container navbar-inner">
             <a href="<?= $baseUrl ?>home" class="brand-logo">
                 <span class="brand-name">Hotel <span>Manager</span></span>
-                <span class="brand-tagline">Hotels &amp; Resorts</span>
+                <span class="brand-tagline">Luxury Hotel &amp; Resort</span>
             </a>
 
             <nav>
                 <ul class="nav-links">
                     <li><a href="<?= $baseUrl ?>home" class="nav-link">Trang Chủ</a></li>
-                    <li><a href="<?= $baseUrl ?>room" class="nav-link">Khu Nghỉ Dưỡng &amp; Biệt Thự</a></li>
-                    <li><a href="<?= $baseUrl ?>room?city=Đà Nẵng" class="nav-link">Đà Nẵng</a></li>
-                    <li><a href="<?= $baseUrl ?>room?city=Phú Quốc" class="nav-link">Phú Quốc</a></li>
-                    <li><a href="<?= $baseUrl ?>room?city=Sa Pa" class="nav-link">Sa Pa</a></li>
+                    <li><a href="<?= $baseUrl ?>room" class="nav-link">Hạng Phòng &amp; Biệt Thự</a></li>
+                    <li><a href="<?= $baseUrl ?>home#services" class="nav-link">Dịch Vụ &amp; Tiện Ích</a></li>
+                    <li><a href="<?= $baseUrl ?>home#about" class="nav-link">Về Hotel Manager</a></li>
                 </ul>
             </nav>
 
@@ -53,7 +52,7 @@ $baseUrl = Config::getBaseUrl();
                         <?= htmlspecialchars($currentUser['full_name']) ?>
                     </a>
                     <?php if ($currentUser['role'] === 'admin' || $currentUser['role'] === 'staff'): ?>
-                        <a href="<?= $baseUrl ?>dashboard" class="btn btn-primary btn-sm">Quản Trị</a>
+                        <a href="<?= $baseUrl ?>dashboard" class="btn btn-primary btn-sm">Quản Trị PMS</a>
                     <?php endif; ?>
                     <a href="<?= $baseUrl ?>auth/logout" class="btn btn-outline btn-sm">Đăng Xuất</a>
                 <?php else: ?>

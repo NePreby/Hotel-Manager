@@ -1,6 +1,6 @@
 <?php
 // ==============================================================
-// MODEL: HOTEL (QUẢN LÝ KHÁCH SẠN & KHU NGHỈ DƯỠNG)
+// MODEL: HOTEL (QUẢN LÝ KHÁCH SẠN HOTEL MANAGER)
 // ==============================================================
 
 namespace Model;
@@ -8,6 +8,19 @@ namespace Model;
 use Core\DB;
 
 class HotelModel {
+    /**
+     * Lấy thông tin khách sạn Hotel Manager (Khách sạn chính ID 1)
+     */
+    public function getHotelManager(): ?array {
+        $sql = "SELECT * FROM hotels WHERE id = 1 LIMIT 1";
+        $row = DB::fetchOne($sql);
+        if (!$row) {
+            $sqlAny = "SELECT * FROM hotels ORDER BY id ASC LIMIT 1";
+            $row = DB::fetchOne($sqlAny);
+        }
+        return $row ?: null;
+    }
+
     /**
      * Lấy toàn bộ danh sách khách sạn đang hoạt động
      */
@@ -25,13 +38,32 @@ class HotelModel {
     }
 
     /**
-     * Cập nhật thông tin khách sạn
+     * Cập nhật thông tin khách sạn Hotel Manager
      */
     public function update(int $id, array $data): bool {
-        $sql = "UPDATE hotels SET name = :name, address = :address, city = :city, 
-                phone = :phone, email = :email, description = :description, thumbnail = :thumbnail 
+        $sql = "UPDATE hotels SET 
+                    name = :name, 
+                    address = :address, 
+                    city = :city, 
+                    phone = :phone, 
+                    email = :email, 
+                    description = :description, 
+                    thumbnail = :thumbnail,
+                    star_rating = :star_rating
                 WHERE id = :id";
-        $data[':id'] = $id;
-        return DB::execute($sql, $data) >= 0;
+        
+        $params = [
+            ':id'          => $id,
+            ':name'        => $data['name'],
+            ':address'     => $data['address'],
+            ':city'        => $data['city'] ?? 'Đà Nẵng',
+            ':phone'       => $data['phone'] ?? '',
+            ':email'       => $data['email'] ?? '',
+            ':description' => $data['description'] ?? '',
+            ':thumbnail'   => $data['thumbnail'] ?? '',
+            ':star_rating' => (int)($data['star_rating'] ?? 5)
+        ];
+
+        return DB::execute($sql, $params) >= 0;
     }
 }

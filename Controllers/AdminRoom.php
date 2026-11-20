@@ -1,6 +1,6 @@
 <?php
 // ==============================================================
-// CONTROLLER: ADMIN ROOM (QUẢN LÝ PHÒNG & SƠ ĐỒ BUỒNG PHÒNG)
+// CONTROLLER: ADMIN ROOM (QUẢN LÝ PHÒNG & SƠ ĐỒ BUỒNG PHÒNG HOTEL MANAGER)
 // ==============================================================
 
 namespace Controllers;
@@ -26,13 +26,13 @@ class AdminRoom extends Controller {
 
         $rooms = $roomModel->getAllWithDetails();
         $roomTypes = $roomTypeModel->getAllWithFilter();
-        $hotels = $hotelModel->getAll();
+        $hotel = $hotelModel->getHotelManager();
 
         $this->view('AdminRoomView', [
             'pageTitle' => 'Sơ đồ Buồng phòng & Quản lý Phòng | Hotel Manager Admin',
             'rooms'     => $rooms,
             'roomTypes' => $roomTypes,
-            'hotels'    => $hotels
+            'hotel'     => $hotel
         ]);
     }
 
@@ -55,7 +55,7 @@ class AdminRoom extends Controller {
     }
 
     /**
-     * Thêm phòng vật lý mới
+     * Thêm phòng vật lý mới vào hệ thống Hotel Manager
      */
     public function store(): void {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -73,7 +73,7 @@ class AdminRoom extends Controller {
 
             $roomModel = new RoomModel();
             if ($roomModel->isRoomNumberExists($roomNumber)) {
-                Session::setFlash('error', "Số phòng \"{$roomNumber}\" đã tồn tại trong hệ thống. Vui lòng chọn số khác.");
+                Session::setFlash('error', "Số phòng \"{$roomNumber}\" đã tồn tại trong hệ thống Hotel Manager. Vui lòng chọn số khác.");
                 $this->redirect('adminRoom');
                 return;
             }

@@ -14,6 +14,7 @@ $user = Session::user();
 
     <ul class="sidebar-menu">
         <li class="menu-item"><a href="<?= $baseUrl ?>dashboard">Tổng quan (Dashboard)</a></li>
+        <li class="menu-item"><a href="<?= $baseUrl ?>adminRoomType">Quản lý Hạng phòng &amp; Ảnh</a></li>
         <li class="menu-item"><a href="<?= $baseUrl ?>adminRoom">Sơ đồ Buồng phòng</a></li>
         <li class="menu-item"><a href="<?= $baseUrl ?>adminBooking">Quản lý Đặt phòng</a></li>
         <?php if ($user && $user['role'] === 'admin'): ?>
@@ -21,6 +22,7 @@ $user = Session::user();
         <?php endif; ?>
         <li class="menu-item"><a href="<?= $baseUrl ?>adminReview">Kiểm duyệt Đánh giá</a></li>
         <li class="menu-item"><a href="<?= $baseUrl ?>adminReport">Báo cáo Doanh thu</a></li>
+        <li class="menu-item"><a href="<?= $baseUrl ?>adminHotel">Cấu hình Khách sạn</a></li>
         <li class="menu-item" style="margin-top: 24px;"><a href="<?= $baseUrl ?>home" target="_blank">Xem Website Khách</a></li>
         <li class="menu-item"><a href="<?= $baseUrl ?>auth/logout">Đăng Xuất</a></li>
     </ul>
