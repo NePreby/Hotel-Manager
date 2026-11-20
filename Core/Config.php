@@ -17,10 +17,13 @@ class Config {
     public const APP_NAME = 'Hotel Manager';
     public const APP_SLOGAN = 'Hệ thống Quản lý & Đặt phòng Khách sạn Hàng đầu';
     
-    // Tự động nhận diện Base URL (ví dụ: http://localhost/website hotel manager/)
+    // Tự động nhận diện Base URL (hỗ trợ cả localhost và ngrok / reverse proxy)
     public static function getBaseUrl(): string {
-        $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? "https://" : "http://";
-        $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+        $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+                || (!empty($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https')
+                || (!empty($_SERVER['SERVER_PORT']) && $_SERVER['SERVER_PORT'] == 443);
+        $protocol = $isHttps ? "https://" : "http://";
+        $host = $_SERVER['HTTP_X_FORWARDED_HOST'] ?? ($_SERVER['HTTP_HOST'] ?? 'localhost');
         $scriptName = $_SERVER['SCRIPT_NAME'] ?? '';
         $scriptDir = str_replace('\\', '/', dirname($scriptName));
         if ($scriptDir === '.' || $scriptDir === '/' || $scriptDir === '\\') {
