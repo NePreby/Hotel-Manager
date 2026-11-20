@@ -189,17 +189,20 @@ class BookingModel extends DB {
             DB::execute($sqlBooking, [':id' => $bookingId]);
 
             // 2. Ghi nhật ký thanh toán nếu chưa tồn tại
-            $sqlPayment = "INSERT INTO payments (booking_id, payment_method, transaction_id, vnp_response_code, 
-                                                 vnp_bank_code, amount, status, raw_response)
-                           VALUES (:booking_id, 'vnpay', :transaction_id, :vnp_response_code, 
-                                   :vnp_bank_code, :amount, 'success', :raw_response)";
+            $sqlPayment = "INSERT INTO payments (booking_id, payment_method, transaction_id, vnp_txn_ref, 
+                                                 vnp_response_code, vnp_bank_code, vnp_card_type, amount, status, raw_response, vnp_pay_date)
+                           VALUES (:booking_id, 'vnpay', :transaction_id, :vnp_txn_ref, 
+                                   :vnp_response_code, :vnp_bank_code, :vnp_card_type, :amount, 'success', :raw_response, :vnp_pay_date)";
             DB::execute($sqlPayment, [
                 ':booking_id'        => $bookingId,
                 ':transaction_id'    => $transactionId,
+                ':vnp_txn_ref'       => $rawResponse['vnp_TxnRef'] ?? null,
                 ':vnp_response_code' => $responseCode,
                 ':vnp_bank_code'     => $bankCode,
+                ':vnp_card_type'     => $rawResponse['vnp_CardType'] ?? null,
                 ':amount'            => $amount,
-                ':raw_response'      => json_encode($rawResponse, JSON_UNESCAPED_UNICODE)
+                ':raw_response'      => json_encode($rawResponse, JSON_UNESCAPED_UNICODE),
+                ':vnp_pay_date'      => $rawResponse['vnp_PayDate'] ?? null
             ]);
 
             DB::commit();

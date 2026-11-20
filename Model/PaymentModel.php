@@ -15,19 +15,22 @@ class PaymentModel extends DB {
      * Ghi nhật ký giao dịch thanh toán vào bảng payments
      */
     public function logPayment(array $data): int {
-        $sql = "INSERT INTO payments (booking_id, payment_method, transaction_id, vnp_response_code, 
-                                      vnp_bank_code, amount, status, raw_response)
-                VALUES (:booking_id, :payment_method, :transaction_id, :vnp_response_code, 
-                        :vnp_bank_code, :amount, :status, :raw_response)";
+        $sql = "INSERT INTO payments (booking_id, payment_method, transaction_id, vnp_txn_ref, 
+                                      vnp_response_code, vnp_bank_code, vnp_card_type, amount, status, raw_response, vnp_pay_date)
+                VALUES (:booking_id, :payment_method, :transaction_id, :vnp_txn_ref, 
+                        :vnp_response_code, :vnp_bank_code, :vnp_card_type, :amount, :status, :raw_response, :vnp_pay_date)";
         DB::execute($sql, [
             ':booking_id'        => $data['booking_id'],
             ':payment_method'    => $data['payment_method'] ?? 'vnpay',
             ':transaction_id'    => $data['transaction_id'] ?? null,
+            ':vnp_txn_ref'       => $data['vnp_txn_ref'] ?? null,
             ':vnp_response_code' => $data['vnp_response_code'] ?? null,
             ':vnp_bank_code'     => $data['vnp_bank_code'] ?? null,
+            ':vnp_card_type'     => $data['vnp_card_type'] ?? null,
             ':amount'            => $data['amount'],
             ':status'            => $data['status'] ?? 'pending',
-            ':raw_response'      => $data['raw_response'] ?? null
+            ':raw_response'      => $data['raw_response'] ?? null,
+            ':vnp_pay_date'      => $data['vnp_pay_date'] ?? null
         ]);
         return (int)DB::lastInsertId();
     }
