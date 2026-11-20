@@ -135,7 +135,7 @@ require_once __DIR__ . '/Layout/ClientHeader.php';
                                     </a>
                                 </h3>
 
-                                <div class="stay-card-specs" style="font-size: 12.5px; margin-bottom: 14px;">
+                                <div class="stay-card-specs" style="font-size: 12.5px; margin-bottom: 18px;">
                                     <span><?= htmlspecialchars($room['effective_bed_type'] ?? '1 King Bed') ?></span>
                                     <span>&bull;</span>
                                     <span><?= htmlspecialchars($room['effective_size_m2'] ?? 35) ?> m²</span>
@@ -143,34 +143,7 @@ require_once __DIR__ . '/Layout/ClientHeader.php';
                                     <span><?= htmlspecialchars($room['effective_view_direction'] ?? 'City View') ?></span>
                                 </div>
 
-                                <!-- BẢNG 3 MỨC GIÁ LINH HOẠT -->
-                                <div style="background: var(--surface-dim); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 16px;">
-                                    <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.05em;">
-                                        Bảng Giá Đa Dạng Hình Thức
-                                    </div>
-                                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; text-align: center;">
-                                        <div style="background: #FFFFFF; padding: 6px 4px; border-radius: 6px; border: 1px solid #E2E8F0;">
-                                            <div style="font-size: 10px; color: #0284C7; font-weight: 700;">⏱️ Theo Giờ</div>
-                                            <div style="font-size: 12px; font-weight: 800; color: #0F172A; margin-top: 2px;">
-                                                <?= Helper::formatVND($priceHour) ?>
-                                            </div>
-                                        </div>
-                                        <div style="background: #FFFFFF; padding: 6px 4px; border-radius: 6px; border: 1px solid #E2E8F0;">
-                                            <div style="font-size: 10px; color: #6366F1; font-weight: 700;">🌙 Qua Đêm</div>
-                                            <div style="font-size: 12px; font-weight: 800; color: #0F172A; margin-top: 2px;">
-                                                <?= Helper::formatVND($priceOvernight) ?>
-                                            </div>
-                                        </div>
-                                        <div style="background: #FFFFFF; padding: 6px 4px; border-radius: 6px; border: 1px solid #E2E8F0;">
-                                            <div style="font-size: 10px; color: #B45309; font-weight: 700;">☀️ Cả Ngày</div>
-                                            <div style="font-size: 12px; font-weight: 800; color: #0F172A; margin-top: 2px;">
-                                                <?= Helper::formatVND($priceDay) ?>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="stay-card-footer" style="margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border);">
+                                <div class="stay-card-footer" style="margin-top: auto; padding-top: 14px; border-top: 1px solid var(--border);">
                                     <div>
                                         <span style="font-size: 11px; color: var(--text-muted); display: block;">Chỉ từ</span>
                                         <div class="stay-card-price" style="font-size: 18px;">
