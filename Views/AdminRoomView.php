@@ -38,8 +38,8 @@ $baseUrl = Config::getBaseUrl();
         .modal-overlay {
             position: fixed;
             top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(15, 23, 42, 0.65);
-            backdrop-filter: blur(4px);
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(5px);
             display: none;
             align-items: center;
             justify-content: center;
@@ -50,21 +50,29 @@ $baseUrl = Config::getBaseUrl();
         .modal-box {
             background: #FFFFFF;
             width: 100%;
-            max-width: 600px;
+            max-width: 680px;
             border-radius: 14px;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
             overflow: hidden;
             animation: modalFadeIn 0.25s ease-out;
             max-height: 90vh;
             display: flex;
             flex-direction: column;
         }
+        .modal-box form {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-height: 0;
+            overflow: hidden;
+        }
         @keyframes modalFadeIn {
             from { opacity: 0; transform: translateY(-16px) scale(0.98); }
             to { opacity: 1; transform: translateY(0) scale(1); }
         }
         .modal-header {
-            padding: 18px 24px;
+            flex-shrink: 0;
+            padding: 16px 24px;
             background: #F8FAFC;
             border-bottom: 1px solid var(--admin-border);
             display: flex;
@@ -72,16 +80,26 @@ $baseUrl = Config::getBaseUrl();
             justify-content: space-between;
         }
         .modal-title { font-size: 17px; font-weight: 700; color: var(--admin-navy); }
-        .modal-close-btn { background: none; border: none; font-size: 22px; color: var(--admin-text-muted); cursor: pointer; padding: 4px; }
+        .modal-close-btn { background: none; border: none; font-size: 24px; color: var(--admin-text-muted); cursor: pointer; padding: 4px; line-height: 1; }
         .modal-close-btn:hover { color: var(--admin-danger); }
-        .modal-body { padding: 24px; overflow-y: auto; }
+        .modal-body {
+            padding: 20px 24px;
+            overflow-y: auto;
+            flex: 1;
+            min-height: 0;
+        }
         .modal-footer {
-            padding: 16px 24px;
+            flex-shrink: 0;
+            padding: 14px 24px;
             background: #F8FAFC;
             border-top: 1px solid var(--admin-border);
             display: flex;
             justify-content: flex-end;
             gap: 12px;
+            box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.04);
+            position: sticky;
+            bottom: 0;
+            z-index: 10;
         }
         .form-group-admin { margin-bottom: 16px; }
         .form-label-admin {
@@ -153,7 +171,7 @@ $baseUrl = Config::getBaseUrl();
                 </div>
             <?php endif; ?>
 
-            <!-- HEADER TIÊU ĐỀ -->
+            <!-- HEADER TIÊU ĐỀ & NÚT HÀNH ĐỘNG -->
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 14px;">
                 <div>
                     <h2 style="font-size: 24px; font-weight: 800; color: var(--admin-navy);">Quản Lý Phòng - Khách Sạn Hotel Manager</h2>
@@ -162,136 +180,22 @@ $baseUrl = Config::getBaseUrl();
                     </p>
                 </div>
 
-                <a href="<?= $baseUrl ?>adminHousekeeping" class="btn-admin btn-admin-gold" style="padding: 10px 18px; font-size: 13px;">
-                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
-                    Chuyển Sang Sơ Đồ Buồng Phòng (Cập Nhật Trạng Thái) &rarr;
-                </a>
-            </div>
+                <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                    <button type="button" class="btn-admin btn-admin-gold" id="btnOpenAddRoomModal" style="padding: 10px 20px; font-size: 13.5px; font-weight: 700; box-shadow: 0 4px 12px rgba(197, 160, 89, 0.25);">
+                        <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                        + Thêm Phòng Mới
+                    </button>
 
-
-
-            <!-- FORM THÊM PHÒNG MỚI -->
-            <div class="card" style="margin-bottom: 24px;">
-                <div class="card-header">
-                    <div>
-                        <h4 class="card-title">+ Thêm Phòng Mới</h4>
-                        <p style="font-size: 13px; color: var(--admin-text-muted); margin-top: 2px;">
-                            Cấu hình tên phòng, số phòng, chọn hạng phòng (VIP hoặc Standard) và cấu hình trực tiếp 3 mức giá: theo giờ, qua đêm và cả ngày.
-                        </p>
-                    </div>
+                    <a href="<?= $baseUrl ?>adminHousekeeping" class="btn-admin btn-admin-primary" style="padding: 10px 18px; font-size: 13px;">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                        Sơ Đồ Buồng Phòng &rarr;
+                    </a>
                 </div>
-                <form action="<?= $baseUrl ?>adminRoom/store" method="POST" enctype="multipart/form-data" style="padding: 20px 24px;">
-                    <!-- DÒNG 1: TÊN PHÒNG & SỐ PHÒNG & HẠNG PHÒNG & TẦNG & SỐ KHÁCH -->
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 16px;">
-                        <div>
-                            <label class="form-label-admin">Tên Phòng</label>
-                            <input type="text" name="name" placeholder="Ví dụ: Phòng Panorama 401..." class="form-control-admin">
-                        </div>
-
-                        <div>
-                            <label class="form-label-admin">Số Phòng *</label>
-                            <input type="text" name="room_number" required placeholder="Ví dụ: P.106, VIP-405..." class="form-control-admin">
-                        </div>
-
-                        <div>
-                            <label class="form-label-admin">Hạng Phòng *</label>
-                            <select name="room_type_id" id="add_room_type_id" required class="form-control-admin">
-                                <option value="">-- Chọn Hạng Phòng --</option>
-                                <?php foreach ($roomTypes as $rt): ?>
-                                    <option value="<?= $rt['id'] ?>">
-                                        <?= htmlspecialchars($rt['name']) ?>
-                                    </option>
-                                <?php endforeach; ?>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label class="form-label-admin">Tầng *</label>
-                            <input type="number" name="floor" value="1" min="1" max="50" required class="form-control-admin">
-                        </div>
-
-                        <div>
-                            <label class="form-label-admin">Số Người Tối Đa *</label>
-                            <input type="number" name="max_guests" value="2" min="1" max="10" required class="form-control-admin">
-                        </div>
-                    </div>
-
-                    <!-- DÒNG 2: CẤU HÌNH BỘ 3 MỨC GIÁ LINH HOẠT THEO MÔ HÌNH KHÁCH SẠN -->
-                    <div style="background: #F8FAFC; border: 1.5px dashed #CBD5E1; border-radius: 10px; padding: 16px 20px; margin-bottom: 18px;">
-                        <span style="display: block; font-size: 13px; font-weight: 800; color: var(--admin-navy); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.05em;">
-                            💰 Cấu Hình 3 Mức Giá Riêng Của Phòng
-                        </span>
-                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
-                            <div>
-                                <label class="form-label-admin" style="color: #0369A1;">⏱️ Giá Thuê Theo Giờ (VNĐ/giờ) *</label>
-                                <input type="number" name="price_per_hour" value="100000" min="20000" step="10000" required class="form-control-admin" style="border-color: #BAE6FD; font-weight: 700;">
-                                <span style="font-size: 11px; color: var(--admin-text-muted);">Mặc định áp dụng cho khách thuê theo giờ</span>
-                            </div>
-
-                            <div>
-                                <label class="form-label-admin" style="color: #4338CA;">🌙 Giá Thuê Qua Đêm (VNĐ/đêm) *</label>
-                                <input type="number" name="price_overnight" value="650000" min="100000" step="50000" required class="form-control-admin" style="border-color: #C7D2FE; font-weight: 700;">
-                                <span style="font-size: 11px; color: var(--admin-text-muted);">Khung giờ nhận 21:00 - trả 11:00 hôm sau</span>
-                            </div>
-
-                            <div>
-                                <label class="form-label-admin" style="color: #92400E;">☀️ Giá Thuê Cả Ngày (VNĐ/ngày) *</label>
-                                <input type="number" name="price_per_day" value="1200000" min="100000" step="50000" required class="form-control-admin" style="border-color: #FDE68A; font-weight: 700;">
-                                <span style="font-size: 11px; color: var(--admin-text-muted);">Khung giờ nhận 14:00 - trả 12:00 hôm sau</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- DÒNG 3: THÔNG SỐ KHÔNG GIAN -->
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 16px;">
-                        <div>
-                            <label class="form-label-admin">Hướng Nhìn (View)</label>
-                            <input type="text" name="view_direction" placeholder="Ví dụ: Ocean View, Garden View..." class="form-control-admin">
-                        </div>
-
-                        <div>
-                            <label class="form-label-admin">Loại Giường</label>
-                            <input type="text" name="bed_type" placeholder="Ví dụ: 1 King Bed, 2 Twin Beds..." class="form-control-admin">
-                        </div>
-
-                        <div>
-                            <label class="form-label-admin">Diện Tích (m²)</label>
-                            <input type="number" name="size_m2" placeholder="Ví dụ: 45..." min="15" max="500" class="form-control-admin">
-                        </div>
-
-                        <div>
-                            <label class="form-label-admin">Trạng Thái Ban Đầu</label>
-                            <select name="status" class="form-control-admin">
-                                <option value="available">Trống (Sẵn sàng đón khách)</option>
-                                <option value="cleaning">Đang dọn dẹp</option>
-                                <option value="maintenance">Bảo trì kỹ thuật</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <!-- DÒNG 4: HÌNH ẢNH & GHI CHÚ -->
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 20px;">
-                        <div>
-                            <label class="form-label-admin">Ảnh Phòng (Dán URL Ảnh)</label>
-                            <input type="url" name="image_url" placeholder="https://images.unsplash.com/..." class="form-control-admin">
-                        </div>
-
-                        <div>
-                            <label class="form-label-admin">Hoặc Tải Ảnh Lên Từ Máy Tính</label>
-                            <input type="file" name="image_file" accept="image/*" class="form-control-admin" style="padding: 7px 10px;">
-                        </div>
-
-                        <div style="grid-column: span 2;">
-                            <label class="form-label-admin">Ghi Chú Chi Tiết</label>
-                            <input type="text" name="notes" placeholder="Góc yên tĩnh, gần thang máy, ban công rộng..." class="form-control-admin">
-                        </div>
-                    </div>
-
-                    <div style="display: flex; justify-content: flex-end;">
-                        <button type="submit" class="btn-admin btn-admin-primary" style="height: 42px; padding: 0 28px; font-weight: 700;">+ Thêm Phòng Vào Hệ Thống</button>
-                    </div>
-                </form>
             </div>
+
+
+
+            <!-- FORM THÊM PHÒNG ĐÃ CHUYỂN THÀNH POPUP NỔI #addRoomModal -->
 
             <!-- BỘ LỌC VÀ BẢNG DANH SÁCH -->
             <div class="card" style="margin-bottom: 20px; padding: 16px 20px;">
@@ -442,6 +346,127 @@ $baseUrl = Config::getBaseUrl();
             </div>
 
         </div>
+    </div>
+</div>
+
+<!-- MODAL: THÊM BUỒNG PHÒNG MỚI (POPUP NỔI GỌN GÀNG) -->
+<div id="addRoomModal" class="modal-overlay">
+    <div class="modal-box" style="max-width: 680px;">
+        <div class="modal-header">
+            <div>
+                <h3 class="modal-title">+ Thêm Buồng Phòng Mới</h3>
+                <p style="font-size: 12px; color: var(--admin-text-muted); margin-top: 2px;">Cấu hình buồng phòng vật lý và 3 mức giá linh hoạt.</p>
+            </div>
+            <button type="button" class="modal-close-btn" id="addRoomModalCloseBtn">&times;</button>
+        </div>
+        <form action="<?= $baseUrl ?>adminRoom/store" method="POST" enctype="multipart/form-data">
+            <div class="modal-body">
+                <!-- DÒNG 1: TÊN PHÒNG & SỐ PHÒNG & HẠNG PHÒNG -->
+                <div style="display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 14px; margin-bottom: 14px;">
+                    <div class="form-group-admin" style="margin-bottom: 0;">
+                        <label class="form-label-admin">Tên Phòng</label>
+                        <input type="text" name="name" placeholder="Ví dụ: Phòng Panorama 401..." class="form-control-admin">
+                    </div>
+
+                    <div class="form-group-admin" style="margin-bottom: 0;">
+                        <label class="form-label-admin">Số Phòng *</label>
+                        <input type="text" name="room_number" required placeholder="Ví dụ: P.106, VIP-405..." class="form-control-admin">
+                    </div>
+
+                    <div class="form-group-admin" style="margin-bottom: 0;">
+                        <label class="form-label-admin">Hạng Phòng *</label>
+                        <select name="room_type_id" id="add_room_type_id" required class="form-control-admin">
+                            <option value="">-- Chọn Hạng --</option>
+                            <?php foreach ($roomTypes as $rt): ?>
+                                <option value="<?= $rt['id'] ?>">
+                                    <?= htmlspecialchars($rt['name']) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
+                    <div class="form-group-admin" style="margin-bottom: 0;">
+                        <label class="form-label-admin">Tầng *</label>
+                        <input type="number" name="floor" value="1" min="1" max="50" required class="form-control-admin">
+                    </div>
+
+                    <div class="form-group-admin" style="margin-bottom: 0;">
+                        <label class="form-label-admin">Số Người Tối Đa *</label>
+                        <input type="number" name="max_guests" value="2" min="1" max="10" required class="form-control-admin">
+                    </div>
+                </div>
+
+                <!-- DÒNG 2: CẤU HÌNH BỘ 3 MỨC GIÁ -->
+                <div style="background: #F8FAFC; border: 1.5px dashed #CBD5E1; border-radius: 10px; padding: 14px 16px; margin-bottom: 16px;">
+                    <span style="display: block; font-size: 12px; font-weight: 800; color: var(--admin-navy); margin-bottom: 10px; text-transform: uppercase;">
+                        💰 Cấu Hình 3 Mức Giá Riêng Của Phòng
+                    </span>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;">
+                        <div>
+                            <label class="form-label-admin" style="color: #0369A1;">⏱️ Theo Giờ (VNĐ/h) *</label>
+                            <input type="number" name="price_per_hour" value="100000" min="20000" step="10000" required class="form-control-admin" style="border-color: #BAE6FD; font-weight: 700;">
+                        </div>
+
+                        <div>
+                            <label class="form-label-admin" style="color: #4338CA;">🌙 Qua Đêm (VNĐ/đêm) *</label>
+                            <input type="number" name="price_overnight" value="650000" min="100000" step="50000" required class="form-control-admin" style="border-color: #C7D2FE; font-weight: 700;">
+                        </div>
+
+                        <div>
+                            <label class="form-label-admin" style="color: #92400E;">☀️ Cả Ngày (VNĐ/ngày) *</label>
+                            <input type="number" name="price_per_day" value="1200000" min="100000" step="50000" required class="form-control-admin" style="border-color: #FDE68A; font-weight: 700;">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DÒNG 3: VIEW & GIƯỜNG & DIỆN TÍCH -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 14px;">
+                    <div class="form-group-admin" style="margin-bottom: 0;">
+                        <label class="form-label-admin">Hướng Nhìn (View)</label>
+                        <input type="text" name="view_direction" placeholder="Ví dụ: Ocean View..." class="form-control-admin">
+                    </div>
+
+                    <div class="form-group-admin" style="margin-bottom: 0;">
+                        <label class="form-label-admin">Loại Giường</label>
+                        <input type="text" name="bed_type" placeholder="Ví dụ: 1 King Bed..." class="form-control-admin">
+                    </div>
+
+                    <div class="form-group-admin" style="margin-bottom: 0;">
+                        <label class="form-label-admin">Diện Tích (m²)</label>
+                        <input type="number" name="size_m2" placeholder="Ví dụ: 45..." min="15" max="500" class="form-control-admin">
+                    </div>
+                </div>
+
+                <!-- DÒNG 4: ẢNH & UPLOAD -->
+                <div class="form-group-admin" style="background: #F8FAFC; border: 1px solid var(--admin-border); border-radius: 8px; padding: 14px; margin-bottom: 14px;">
+                    <label class="form-label-admin">Ảnh Phòng (Dán URL hoặc Tải lên từ máy)</label>
+                    <input type="url" name="image_url" placeholder="https://images.unsplash.com/..." class="form-control-admin" style="font-size: 13px; margin-bottom: 6px;">
+                    <span style="font-size: 11px; color: var(--admin-text-muted); display: block; margin-bottom: 4px;">Hoặc chọn tệp ảnh tải lên:</span>
+                    <input type="file" name="image_file" accept="image/*" class="form-control-admin" style="padding: 4px 8px; font-size: 12px;">
+                </div>
+
+                <div class="form-group-admin" style="margin-bottom: 14px;">
+                    <label class="form-label-admin">Trạng Thái Ban Đầu</label>
+                    <select name="status" class="form-control-admin">
+                        <option value="available">Trống (Sẵn sàng đón khách)</option>
+                        <option value="cleaning">Đang dọn dẹp</option>
+                        <option value="maintenance">Bảo trì kỹ thuật</option>
+                    </select>
+                </div>
+
+                <div class="form-group-admin" style="margin-bottom: 0;">
+                    <label class="form-label-admin">Ghi Chú Chi Tiết</label>
+                    <textarea name="notes" rows="2" placeholder="Góc yên tĩnh, gần thang máy, ban công rộng..." class="form-control-admin"></textarea>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-admin btn-admin-outline" id="addRoomCancelBtn">Hủy Bỏ</button>
+                <button type="submit" class="btn-admin btn-admin-gold">+ Thêm Phòng Vào Hệ Thống</button>
+            </div>
+        </form>
     </div>
 </div>
 
@@ -599,6 +624,22 @@ document.addEventListener('DOMContentLoaded', () => {
     if (typeFilter) typeFilter.addEventListener('change', applyFilters);
     if (floorFilter) floorFilter.addEventListener('change', applyFilters);
     if (searchInput) searchInput.addEventListener('input', applyFilters);
+
+    // 1.1 MODAL THÊM PHÒNG MỚI (POPUP NỔI)
+    const addModal = document.getElementById('addRoomModal');
+    const btnOpenAdd = document.getElementById('btnOpenAddRoomModal');
+    const closeAddBtn = document.getElementById('addRoomModalCloseBtn');
+    const cancelAddBtn = document.getElementById('addRoomCancelBtn');
+
+    if (btnOpenAdd && addModal) {
+        btnOpenAdd.addEventListener('click', () => {
+            addModal.classList.add('open');
+        });
+    }
+    function closeAddModal() { if (addModal) addModal.classList.remove('open'); }
+    if (closeAddBtn) closeAddBtn.addEventListener('click', closeAddModal);
+    if (cancelAddBtn) cancelAddBtn.addEventListener('click', closeAddModal);
+    if (addModal) addModal.addEventListener('click', e => { if (e.target === addModal) closeAddModal(); });
 
     // 2. MODAL SỬA PHÒNG VẬT LÝ
     const roomModal = document.getElementById('editRoomModal');
