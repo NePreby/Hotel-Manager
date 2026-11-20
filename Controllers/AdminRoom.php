@@ -90,6 +90,7 @@ class AdminRoom extends Controller {
     public function store(): void {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $name = trim($_POST['name'] ?? '');
+            $roomCode = trim($_POST['room_code'] ?? '');
             $roomTypeId = (int)($_POST['room_type_id'] ?? 0);
             $roomNumber = trim($_POST['room_number'] ?? '');
             $floor = (int)($_POST['floor'] ?? 1);
@@ -119,6 +120,19 @@ class AdminRoom extends Controller {
                 return;
             }
 
+            // Tự động sinh mã phòng định danh nếu người dùng để trống
+            if (empty($roomCode)) {
+                $prefix = ($roomTypeId == 1) ? 'VIP' : 'STD';
+                $roomCode = $prefix . '-' . $roomNumber;
+            }
+            $roomCode = strtoupper($roomCode);
+
+            if ($this->roomModel->isRoomCodeExists($roomCode)) {
+                Session::setFlash('error', "Mã định danh phòng \"{$roomCode}\" đã tồn tại trong hệ thống. Vui lòng nhập mã phòng khác.");
+                $this->redirect('adminRoom');
+                return;
+            }
+
             // Tự động sinh tên phòng nếu để trống
             if (empty($name)) {
                 $typeName = ($roomTypeId == 1) ? 'VIP' : 'Tiêu Chuẩn';
@@ -134,6 +148,7 @@ class AdminRoom extends Controller {
 
             $this->roomModel->create([
                 ':name'            => $name,
+                ':room_code'       => $roomCode,
                 ':room_type_id'    => $roomTypeId,
                 ':room_number'     => $roomNumber,
                 ':floor'           => max(1, $floor),
@@ -149,7 +164,7 @@ class AdminRoom extends Controller {
                 ':status'          => $status,
                 ':notes'           => $notes
             ]);
-            Session::setFlash('success', "Đã thêm mới phòng {$name} ({$roomNumber}) với đầy đủ cấu hình giá theo giờ, qua đêm và cả ngày.");
+            Session::setFlash('success', "Đã thêm mới phòng {$name} [Mã: {$roomCode} | Số: {$roomNumber}] với đầy đủ cấu hình giá theo giờ, qua đêm và cả ngày.");
         }
         $this->redirect('adminRoom');
     }
@@ -161,6 +176,7 @@ class AdminRoom extends Controller {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $roomId = (int)($_POST['room_id'] ?? 0);
             $name = trim($_POST['name'] ?? '');
+            $roomCode = trim($_POST['room_code'] ?? '');
             $roomTypeId = (int)($_POST['room_type_id'] ?? 0);
             $roomNumber = trim($_POST['room_number'] ?? '');
             $floor = (int)($_POST['floor'] ?? 1);
@@ -197,6 +213,18 @@ class AdminRoom extends Controller {
                 return;
             }
 
+            if (empty($roomCode)) {
+                $prefix = ($roomTypeId == 1) ? 'VIP' : 'STD';
+                $roomCode = $prefix . '-' . $roomNumber;
+            }
+            $roomCode = strtoupper($roomCode);
+
+            if ($this->roomModel->isRoomCodeExists($roomCode, $roomId)) {
+                Session::setFlash('error', "Mã phòng \"{$roomCode}\" đã được sử dụng bởi một phòng khác.");
+                $this->redirect('adminRoom');
+                return;
+            }
+
             if (empty($name)) {
                 $typeName = ($roomTypeId == 1) ? 'VIP' : 'Tiêu Chuẩn';
                 $name = "Phòng {$typeName} {$roomNumber}";
@@ -218,6 +246,7 @@ class AdminRoom extends Controller {
 
             $this->roomModel->update($roomId, [
                 'name'            => $name,
+                'room_code'       => $roomCode,
                 'room_type_id'    => $roomTypeId,
                 'room_number'     => $roomNumber,
                 'floor'           => max(1, $floor),
@@ -234,7 +263,7 @@ class AdminRoom extends Controller {
                 'notes'           => $notes
             ]);
 
-            Session::setFlash('success', "Đã cập nhật thông tin phòng {$name} ({$roomNumber}) thành công.");
+            Session::setFlash('success', "Đã cập nhật thông tin phòng {$name} [Mã: {$roomCode} | Số: {$roomNumber}] thành công.");
         }
         $this->redirect('adminRoom');
     }

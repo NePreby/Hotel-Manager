@@ -70,11 +70,12 @@ class RoomModel extends DB {
         // Lọc theo từ khóa tìm kiếm (Tên phòng, số phòng, view)
         if (!empty($filters['keyword'])) {
             $kw = '%' . trim($filters['keyword']) . '%';
-            $sql .= " AND (r.name LIKE :kw1 OR r.room_number LIKE :kw2 OR rt.name LIKE :kw3 OR r.view_direction LIKE :kw4)";
+            $sql .= " AND (r.name LIKE :kw1 OR r.room_number LIKE :kw2 OR rt.name LIKE :kw3 OR r.view_direction LIKE :kw4 OR r.room_code LIKE :kw5)";
             $params[':kw1'] = $kw;
             $params[':kw2'] = $kw;
             $params[':kw3'] = $kw;
             $params[':kw4'] = $kw;
+            $params[':kw5'] = $kw;
         }
 
         // Lọc theo số lượng khách
@@ -194,8 +195,8 @@ class RoomModel extends DB {
      * Tạo thêm phòng mới với tên phòng, hạng phòng và cấu hình 3 mức giá
      */
     public function create(array $data): int {
-        $sql = "INSERT INTO rooms (name, room_type_id, room_number, floor, max_guests, price, price_per_hour, price_per_day, price_overnight, image_url, bed_type, size_m2, view_direction, status, notes) 
-                VALUES (:name, :room_type_id, :room_number, :floor, :max_guests, :price, :price_per_hour, :price_per_day, :price_overnight, :image_url, :bed_type, :size_m2, :view_direction, :status, :notes)";
+        $sql = "INSERT INTO rooms (name, room_code, room_type_id, room_number, floor, max_guests, price, price_per_hour, price_per_day, price_overnight, image_url, bed_type, size_m2, view_direction, status, notes) 
+                VALUES (:name, :room_code, :room_type_id, :room_number, :floor, :max_guests, :price, :price_per_hour, :price_per_day, :price_overnight, :image_url, :bed_type, :size_m2, :view_direction, :status, :notes)";
         DB::execute($sql, $data);
         return (int)DB::lastInsertId();
     }
@@ -230,6 +231,15 @@ class RoomModel extends DB {
     /**
      * Kiểm tra số phòng đã tồn tại trong hệ thống chưa (tránh trùng số phòng)
      */
+    public function isRoomCodeExists(string $roomCode, int $excludeId = 0): bool {
+        $sql = "SELECT COUNT(*) AS cnt FROM rooms WHERE room_code = :room_code AND id != :exclude_id";
+        $row = DB::fetchOne($sql, [
+            ':room_code'  => $roomCode,
+            ':exclude_id' => $excludeId
+        ]);
+        return ((int)($row['cnt'] ?? 0)) > 0;
+    }
+
     public function isRoomNumberExists(string $roomNumber, int $excludeId = 0): bool {
         $sql = "SELECT COUNT(*) AS cnt FROM rooms WHERE room_number = :room_number AND id != :exclude_id";
         $row = DB::fetchOne($sql, [
@@ -245,6 +255,7 @@ class RoomModel extends DB {
     public function update(int $id, array $data): bool {
         $sql = "UPDATE rooms 
                 SET name            = :name,
+                    room_code       = :room_code,
                     room_type_id    = :room_type_id,
                     room_number     = :room_number,
                     floor           = :floor,
@@ -263,6 +274,7 @@ class RoomModel extends DB {
         $params = [
             ':id'              => $id,
             ':name'            => !empty($data['name']) ? $data['name'] : null,
+            ':room_code'       => !empty($data['room_code']) ? $data['room_code'] : null,
             ':room_type_id'    => (int)$data['room_type_id'],
             ':room_number'     => $data['room_number'],
             ':floor'           => (int)$data['floor'],

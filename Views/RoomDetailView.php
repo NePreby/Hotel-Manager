@@ -58,7 +58,7 @@ function renderAmenityIcon(string $code): string {
                 <?= $isVip ? '★ HẠNG VIP' : '✦ HẠNG STANDARD' ?>
             </span>
             <span style="font-size: 14px; color: var(--text-muted); font-weight: 600;">
-                Buồng Phòng: <strong><?= htmlspecialchars($room['room_number']) ?></strong> &bull; Tầng <?= htmlspecialchars($room['floor']) ?>
+                <?php if (!empty($room['room_code'])): ?>Mã: <strong><?= htmlspecialchars($room['room_code']) ?></strong> &bull; <?php endif; ?>Số phòng: <strong><?= htmlspecialchars($room['room_number']) ?></strong> &bull; Tầng <?= htmlspecialchars($room['floor']) ?>
             </span>
         </div>
         <h1 style="font-size: 36px; margin: 0 0 8px;"><?= htmlspecialchars($displayName) ?></h1>

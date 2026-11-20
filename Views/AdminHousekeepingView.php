@@ -250,10 +250,18 @@ $baseUrl = Config::getBaseUrl();
                              data-status="<?= htmlspecialchars($rm['status']) ?>"
                              data-floor="<?= htmlspecialchars($rm['floor']) ?>"
                              data-roomtype="<?= htmlspecialchars($rm['room_type_name']) ?>"
-                             data-room-number="<?= htmlspecialchars(strtolower($rm['room_number'])) ?>">
+                             data-room-number="<?= htmlspecialchars(strtolower($rm['room_number'])) ?>"
+                             data-room-code="<?= htmlspecialchars(strtolower($rm['room_code'] ?? '')) ?>">
                             
                             <div class="room-cell-header">
-                                <span class="room-cell-num">P. <?= htmlspecialchars($rm['room_number']) ?></span>
+                                <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                                    <span class="room-cell-num">P. <?= htmlspecialchars($rm['room_number']) ?></span>
+                                    <?php if (!empty($rm['room_code'])): ?>
+                                        <span style="font-size: 11px; background: #EFF6FF; color: #1D4ED8; padding: 2px 6px; border-radius: 4px; font-weight: 700; border: 1px solid #BFDBFE;">
+                                            <?= htmlspecialchars($rm['room_code']) ?>
+                                        </span>
+                                    <?php endif; ?>
+                                </div>
                                 <span class="badge-status <?= htmlspecialchars($rm['status']) ?>">
                                     <?= Helper::translateStatus($rm['status']) ?>
                                 </span>

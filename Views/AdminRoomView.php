@@ -62,6 +62,19 @@ $baseUrl = Config::getBaseUrl();
             white-space: nowrap;
             line-height: 1.2;
         }
+        .badge-code {
+            background: #EFF6FF;
+            color: #1D4ED8;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 11.5px;
+            letter-spacing: 0.04em;
+            border: 1px solid #BFDBFE;
+            display: inline-flex;
+            align-items: center;
+            white-space: nowrap;
+        }
 
         /* MODAL STYLES */
         .modal-overlay {
@@ -246,7 +259,7 @@ $baseUrl = Config::getBaseUrl();
                         </select>
 
                         <span style="font-size: 13px; font-weight: 700; color: var(--admin-navy); margin-left: 8px;">Tìm số phòng:</span>
-                        <input type="text" id="admin_room_search" placeholder="Nhập số phòng (101, VIP-401)..." class="form-control-admin" style="width: 220px; padding: 8px 12px;">
+                        <input type="text" id="admin_room_search" placeholder="Nhập mã phòng hoặc số phòng..." class="form-control-admin" style="width: 220px; padding: 8px 12px;">
                     </div>
 
                     <div style="font-size: 13px; color: var(--admin-text-muted);">
@@ -293,13 +306,17 @@ $baseUrl = Config::getBaseUrl();
                                 <tr class="room-row-item" 
                                     data-roomtype="<?= htmlspecialchars($rm['room_type_name']) ?>" 
                                     data-floor="<?= htmlspecialchars($rm['floor']) ?>"
-                                    data-room-number="<?= htmlspecialchars(strtolower($rm['room_number'])) ?>">
+                                    data-room-number="<?= htmlspecialchars(strtolower($rm['room_number'])) ?>"
+                                    data-room-code="<?= htmlspecialchars(strtolower($rm['room_code'] ?? '')) ?>">
                                     <td>
                                         <img src="<?= htmlspecialchars($roomImg) ?>" alt="Phòng <?= htmlspecialchars($rm['room_number']) ?>" style="width: 60px; height: 44px; object-fit: cover; border-radius: 6px; border: 1px solid var(--admin-border); background: #F1F5F9;">
                                     </td>
                                     <td>
                                         <strong style="font-size: 14.5px; color: var(--admin-navy); display: block;"><?= htmlspecialchars($displayName) ?></strong>
-                                        <span style="font-size: 12px; color: var(--admin-gold); font-weight: 700;">Buồng: <?= htmlspecialchars($rm['room_number']) ?></span>
+                                        <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px; flex-wrap: wrap;">
+                                            <span class="badge-code" title="Mã định danh phòng">🏷️ <?= htmlspecialchars($rm['room_code'] ?? ('RM-' . $rm['room_number'])) ?></span>
+                                            <span style="font-size: 12px; color: var(--admin-gold); font-weight: 700;">Buồng: <?= htmlspecialchars($rm['room_number']) ?></span>
+                                        </div>
                                     </td>
                                     <td style="white-space: nowrap; text-align: center;">
                                         <span class="<?= $isVipRoom ? 'badge-vip' : 'badge-standard' ?>">
@@ -390,16 +407,21 @@ $baseUrl = Config::getBaseUrl();
         </div>
         <form action="<?= $baseUrl ?>adminRoom/store" method="POST" enctype="multipart/form-data">
             <div class="modal-body">
-                <!-- DÒNG 1: TÊN PHÒNG & SỐ PHÒNG & HẠNG PHÒNG -->
-                <div style="display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 14px; margin-bottom: 14px;">
+                <!-- DÒNG 1: MÃ PHÒNG (ĐỊNH DANH) & TÊN PHÒNG & SỐ PHÒNG & HẠNG PHÒNG -->
+                <div style="display: grid; grid-template-columns: 1fr 1.2fr 0.9fr 1fr; gap: 14px; margin-bottom: 14px;">
+                    <div class="form-group-admin" style="margin-bottom: 0;">
+                        <label class="form-label-admin">Mã Phòng (Định Danh) *</label>
+                        <input type="text" name="room_code" id="add_room_code" placeholder="Ví dụ: VIP-401, STD-106..." class="form-control-admin" style="text-transform: uppercase; font-weight: 700; color: #1D4ED8;">
+                    </div>
+
                     <div class="form-group-admin" style="margin-bottom: 0;">
                         <label class="form-label-admin">Tên Phòng</label>
-                        <input type="text" name="name" placeholder="Ví dụ: Phòng Panorama 401..." class="form-control-admin">
+                        <input type="text" name="name" id="add_name" placeholder="Ví dụ: Phòng Panorama 401..." class="form-control-admin">
                     </div>
 
                     <div class="form-group-admin" style="margin-bottom: 0;">
                         <label class="form-label-admin">Số Phòng *</label>
-                        <input type="text" name="room_number" required placeholder="Ví dụ: P.106, VIP-405..." class="form-control-admin">
+                        <input type="text" name="room_number" id="add_room_number" required placeholder="Ví dụ: 106, 401..." class="form-control-admin">
                     </div>
 
                     <div class="form-group-admin" style="margin-bottom: 0;">
@@ -407,7 +429,7 @@ $baseUrl = Config::getBaseUrl();
                         <select name="room_type_id" id="add_room_type_id" required class="form-control-admin">
                             <option value="">-- Chọn Hạng --</option>
                             <?php foreach ($roomTypes as $rt): ?>
-                                <option value="<?= $rt['id'] ?>">
+                                <option value="<?= $rt['id'] ?>" data-name="<?= htmlspecialchars($rt['name']) ?>">
                                     <?= htmlspecialchars($rt['name']) ?>
                                 </option>
                             <?php endforeach; ?>
@@ -510,8 +532,13 @@ $baseUrl = Config::getBaseUrl();
             <input type="hidden" name="room_id" id="edit_room_id" value="">
 
             <div class="modal-body">
-                <!-- DÒNG 1: TÊN PHÒNG & SỐ PHÒNG & HẠNG PHÒNG -->
-                <div style="display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 14px; margin-bottom: 14px;">
+                <!-- DÒNG 1: MÃ PHÒNG (ĐỊNH DANH) & TÊN PHÒNG & SỐ PHÒNG & HẠNG PHÒNG -->
+                <div style="display: grid; grid-template-columns: 1fr 1.2fr 0.9fr 1fr; gap: 14px; margin-bottom: 14px;">
+                    <div class="form-group-admin" style="margin-bottom: 0;">
+                        <label class="form-label-admin">Mã Phòng (Định Danh) *</label>
+                        <input type="text" name="room_code" id="edit_room_code" required class="form-control-admin" style="text-transform: uppercase; font-weight: 700; color: #1D4ED8;">
+                    </div>
+
                     <div class="form-group-admin" style="margin-bottom: 0;">
                         <label class="form-label-admin">Tên Phòng</label>
                         <input type="text" name="name" id="edit_name" placeholder="Ví dụ: Phòng VIP 401..." class="form-control-admin">
@@ -641,10 +668,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const roomType = row.getAttribute('data-roomtype');
             const roomFloor = row.getAttribute('data-floor');
             const roomNum = row.getAttribute('data-room-number') || '';
+            const roomCode = row.getAttribute('data-room-code') || '';
 
             const matchType = (selectedType === 'all' || roomType === selectedType);
             const matchFloor = (selectedFloor === 'all' || roomFloor === selectedFloor);
-            const matchSearch = (searchKeyword === '' || roomNum.includes(searchKeyword));
+            const matchSearch = (searchKeyword === '' || roomNum.includes(searchKeyword) || roomCode.includes(searchKeyword));
 
             row.style.display = (matchType && matchFloor && matchSearch) ? '' : 'none';
         });
@@ -665,6 +693,30 @@ document.addEventListener('DOMContentLoaded', () => {
             addModal.classList.add('open');
         });
     }
+    // Tự động gợi ý mã phòng định danh khi nhập số phòng hoặc chọn hạng phòng
+    const addRoomNum = document.getElementById('add_room_number');
+    const addRoomType = document.getElementById('add_room_type_id');
+    const addRoomCode = document.getElementById('add_room_code');
+
+    function autoGenRoomCode() {
+        if (!addRoomCode) return;
+        const num = addRoomNum ? addRoomNum.value.trim() : '';
+        const selectedOpt = addRoomType && addRoomType.selectedIndex >= 0 ? addRoomType.options[addRoomType.selectedIndex] : null;
+        const typeName = selectedOpt && selectedOpt.getAttribute('data-name') ? selectedOpt.getAttribute('data-name') : '';
+        const prefix = (typeName.toUpperCase() === 'VIP') ? 'VIP' : (typeName ? 'STD' : 'RM');
+        if (num && (!addRoomCode.dataset.userEdited || addRoomCode.value === '')) {
+            addRoomCode.value = (prefix + '-' + num).toUpperCase();
+        }
+    }
+
+    if (addRoomNum) addRoomNum.addEventListener('input', autoGenRoomCode);
+    if (addRoomType) addRoomType.addEventListener('change', autoGenRoomCode);
+    if (addRoomCode) {
+        addRoomCode.addEventListener('input', () => {
+            addRoomCode.dataset.userEdited = (addRoomCode.value.trim() !== '') ? '1' : '';
+        });
+    }
+
     function closeAddModal() { if (addModal) addModal.classList.remove('open'); }
     if (closeAddBtn) closeAddBtn.addEventListener('click', closeAddModal);
     if (cancelAddBtn) cancelAddBtn.addEventListener('click', closeAddModal);
@@ -678,6 +730,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.btn-edit-room').forEach(btn => {
         btn.addEventListener('click', () => {
             document.getElementById('edit_room_id').value = btn.getAttribute('data-id');
+            document.getElementById('edit_room_code').value = btn.getAttribute('data-code') || '';
             document.getElementById('edit_name').value = btn.getAttribute('data-name') || '';
             document.getElementById('edit_room_number').value = btn.getAttribute('data-number');
             document.getElementById('edit_room_type_id').value = btn.getAttribute('data-type-id');

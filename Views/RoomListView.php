@@ -117,7 +117,7 @@ require_once __DIR__ . '/Layout/ClientHeader.php';
                                     <?= $isVip ? '★ HẠNG VIP' : '✦ HẠNG STANDARD' ?>
                                 </span>
                                 <span style="position: absolute; bottom: 12px; left: 14px; background: rgba(15, 23, 42, 0.85); color: #FFFFFF; font-size: 11.5px; font-weight: 700; padding: 3px 8px; border-radius: 4px; backdrop-filter: blur(4px);">
-                                    Số Phòng: <?= htmlspecialchars($room['room_number']) ?> &bull; Tầng <?= htmlspecialchars($room['floor']) ?>
+                                    <?php if (!empty($room['room_code'])): ?>Mã: <?= htmlspecialchars($room['room_code']) ?> &bull; <?php endif; ?>Số Phòng: <?= htmlspecialchars($room['room_number']) ?> &bull; Tầng <?= htmlspecialchars($room['floor']) ?>
                                 </span>
                             </div>
 
