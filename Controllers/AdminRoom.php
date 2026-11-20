@@ -81,15 +81,21 @@ class AdminRoom extends Controller {
     }
 
     /**
-     * Thêm phòng vật lý mới vào hệ thống Hotel Manager
+     * Thêm phòng mới vào hệ thống Hotel Manager kèm cấu hình 3 mức giá (Giờ, Ngày, Đêm)
      */
     public function store(): void {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $name = trim($_POST['name'] ?? '');
             $roomTypeId = (int)($_POST['room_type_id'] ?? 0);
             $roomNumber = trim($_POST['room_number'] ?? '');
             $floor = (int)($_POST['floor'] ?? 1);
             $maxGuests = (int)($_POST['max_guests'] ?? 2);
-            $price = !empty($_POST['price']) ? (float)$_POST['price'] : null;
+            
+            // Cấu hình 3 mức giá linh hoạt
+            $pricePerHour = !empty($_POST['price_per_hour']) ? (float)$_POST['price_per_hour'] : 100000.00;
+            $pricePerDay = !empty($_POST['price_per_day']) ? (float)$_POST['price_per_day'] : (!empty($_POST['price']) ? (float)$_POST['price'] : 1000000.00);
+            $priceOvernight = !empty($_POST['price_overnight']) ? (float)$_POST['price_overnight'] : 600000.00;
+
             $bedType = trim($_POST['bed_type'] ?? '');
             $sizeM2 = !empty($_POST['size_m2']) ? (int)$_POST['size_m2'] : null;
             $viewDirection = trim($_POST['view_direction'] ?? '');
@@ -98,7 +104,7 @@ class AdminRoom extends Controller {
             $notes = trim($_POST['notes'] ?? '');
 
             if ($roomTypeId <= 0 || empty($roomNumber)) {
-                Session::setFlash('error', "Vui lòng chọn hạng phòng (để đánh dấu loại phòng) và nhập số phòng.");
+                Session::setFlash('error', "Vui lòng chọn hạng phòng (để đánh dấu phân loại) và nhập số phòng.");
                 $this->redirect('adminRoom');
                 return;
             }
@@ -109,6 +115,12 @@ class AdminRoom extends Controller {
                 return;
             }
 
+            // Tự động sinh tên phòng nếu để trống
+            if (empty($name)) {
+                $typeName = ($roomTypeId == 1) ? 'VIP' : 'Tiêu Chuẩn';
+                $name = "Phòng {$typeName} {$roomNumber}";
+            }
+
             $validStatuses = ['available', 'occupied', 'cleaning', 'maintenance'];
             if (!in_array($status, $validStatuses)) {
                 $status = 'available';
@@ -117,34 +129,44 @@ class AdminRoom extends Controller {
             $imageUrl = $this->processRoomImage($_FILES['image_file'] ?? null, $urlImage, $roomTypeId);
 
             $this->roomModel->create([
-                ':room_type_id'   => $roomTypeId,
-                ':room_number'    => $roomNumber,
-                ':floor'          => max(1, $floor),
-                ':max_guests'     => max(1, $maxGuests),
-                ':price'          => $price,
-                ':image_url'      => $imageUrl,
-                ':bed_type'       => $bedType ?: null,
-                ':size_m2'        => $sizeM2,
-                ':view_direction' => $viewDirection ?: null,
-                ':status'         => $status,
-                ':notes'          => $notes
+                ':name'            => $name,
+                ':room_type_id'    => $roomTypeId,
+                ':room_number'     => $roomNumber,
+                ':floor'           => max(1, $floor),
+                ':max_guests'      => max(1, $maxGuests),
+                ':price'           => $pricePerDay,
+                ':price_per_hour'  => $pricePerHour,
+                ':price_per_day'   => $pricePerDay,
+                ':price_overnight' => $priceOvernight,
+                ':image_url'       => $imageUrl,
+                ':bed_type'        => $bedType ?: null,
+                ':size_m2'         => $sizeM2,
+                ':view_direction'  => $viewDirection ?: null,
+                ':status'          => $status,
+                ':notes'           => $notes
             ]);
-            Session::setFlash('success', "Đã thêm mới phòng {$roomNumber} với đầy đủ thông số tùy chỉnh.");
+            Session::setFlash('success', "Đã thêm mới phòng {$name} ({$roomNumber}) với đầy đủ cấu hình giá theo giờ, qua đêm và cả ngày.");
         }
         $this->redirect('adminRoom');
     }
 
     /**
-     * Chỉnh sửa thông tin phòng vật lý (Số phòng, hạng phòng, tầng, số người, giá, ảnh, view, giường, ghi chú)
+     * Chỉnh sửa thông tin phòng (Tên phòng, số phòng, hạng phòng, 3 mức giá, tầng, số người, ảnh, view, giường, ghi chú)
      */
     public function update(): void {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $roomId = (int)($_POST['room_id'] ?? 0);
+            $name = trim($_POST['name'] ?? '');
             $roomTypeId = (int)($_POST['room_type_id'] ?? 0);
             $roomNumber = trim($_POST['room_number'] ?? '');
             $floor = (int)($_POST['floor'] ?? 1);
             $maxGuests = (int)($_POST['max_guests'] ?? 2);
-            $price = !empty($_POST['price']) ? (float)$_POST['price'] : null;
+            
+            // Cấu hình 3 mức giá linh hoạt
+            $pricePerHour = !empty($_POST['price_per_hour']) ? (float)$_POST['price_per_hour'] : 100000.00;
+            $pricePerDay = !empty($_POST['price_per_day']) ? (float)$_POST['price_per_day'] : (!empty($_POST['price']) ? (float)$_POST['price'] : 1000000.00);
+            $priceOvernight = !empty($_POST['price_overnight']) ? (float)$_POST['price_overnight'] : 600000.00;
+
             $bedType = trim($_POST['bed_type'] ?? '');
             $sizeM2 = !empty($_POST['size_m2']) ? (int)$_POST['size_m2'] : null;
             $viewDirection = trim($_POST['view_direction'] ?? '');
@@ -171,6 +193,11 @@ class AdminRoom extends Controller {
                 return;
             }
 
+            if (empty($name)) {
+                $typeName = ($roomTypeId == 1) ? 'VIP' : 'Tiêu Chuẩn';
+                $name = "Phòng {$typeName} {$roomNumber}";
+            }
+
             $validStatuses = ['available', 'occupied', 'cleaning', 'maintenance'];
             if (!in_array($status, $validStatuses)) {
                 $status = $currentRoom['status'];
@@ -186,20 +213,24 @@ class AdminRoom extends Controller {
             }
 
             $this->roomModel->update($roomId, [
-                'room_type_id'   => $roomTypeId,
-                'room_number'    => $roomNumber,
-                'floor'          => max(1, $floor),
-                'max_guests'     => max(1, $maxGuests),
-                'price'          => $price,
-                'image_url'      => $imageUrl,
-                'bed_type'       => $bedType ?: null,
-                'size_m2'        => $sizeM2,
-                'view_direction' => $viewDirection ?: null,
-                'status'         => $status,
-                'notes'          => $notes
+                'name'            => $name,
+                'room_type_id'    => $roomTypeId,
+                'room_number'     => $roomNumber,
+                'floor'           => max(1, $floor),
+                'max_guests'      => max(1, $maxGuests),
+                'price'           => $pricePerDay,
+                'price_per_hour'  => $pricePerHour,
+                'price_per_day'   => $pricePerDay,
+                'price_overnight' => $priceOvernight,
+                'image_url'       => $imageUrl,
+                'bed_type'        => $bedType ?: null,
+                'size_m2'         => $sizeM2,
+                'view_direction'  => $viewDirection ?: null,
+                'status'          => $status,
+                'notes'           => $notes
             ]);
 
-            Session::setFlash('success', "Đã cập nhật thông tin phòng {$roomNumber} thành công.");
+            Session::setFlash('success', "Đã cập nhật thông tin phòng {$name} ({$roomNumber}) thành công.");
         }
         $this->redirect('adminRoom');
     }

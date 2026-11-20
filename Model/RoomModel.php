@@ -1,6 +1,6 @@
 <?php
 // ==============================================================
-// MODEL: ROOM (QUẢN LÝ PHÒNG VẬT LÝ & THUẬT TOÁN KIỂM TRA PHÒNG TRỐNG)
+// MODEL: ROOM (QUẢN LÝ PHÒNG VẬT LÝ, BẢNG GIÁ 3 HÌNH THỨC & KIỂM TRA PHÒNG)
 // ==============================================================
 
 namespace Model;
@@ -11,15 +11,19 @@ class RoomModel extends DB {
     public function __construct() {
         parent::__construct();
     }
+
     /**
-     * Lấy toàn bộ danh sách phòng vật lý phục vụ sơ đồ buồng phòng & quản lý phòng
+     * Lấy toàn bộ danh sách phòng phục vụ Quản lý Phòng Admin & Sơ đồ buồng phòng
      */
     public function getAllWithDetails(): array {
         $sql = "SELECT r.*, 
                        rt.name AS room_type_name, 
-                       rt.base_price, 
+                       rt.base_price AS default_base_price, 
                        h.name AS hotel_name,
-                       COALESCE(r.price, rt.base_price) AS effective_price,
+                       COALESCE(NULLIF(r.name, ''), CONCAT('Phòng ', rt.name, ' ', r.room_number)) AS display_name,
+                       COALESCE(r.price_per_day, r.price, rt.base_price) AS effective_price_day,
+                       COALESCE(r.price_per_hour, 100000) AS effective_price_hour,
+                       COALESCE(r.price_overnight, 600000) AS effective_price_overnight,
                        COALESCE(NULLIF(r.image_url, ''), (SELECT ri.image_url FROM room_images ri WHERE ri.room_type_id = rt.id AND ri.is_primary = 1 LIMIT 1), 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=800&auto=format&fit=crop&q=80') AS effective_image,
                        COALESCE(r.max_guests, (rt.capacity_adults + rt.capacity_children)) AS effective_guests,
                        COALESCE(NULLIF(r.bed_type, ''), rt.bed_type) AS effective_bed_type,
@@ -33,6 +37,75 @@ class RoomModel extends DB {
     }
 
     /**
+     * Lấy danh sách phòng cho khách hàng ngoài trang chủ / danh sách phòng có bộ lọc
+     */
+    public function getAllForClient(array $filters = []): array {
+        $sql = "SELECT r.*, 
+                       rt.name AS room_type_name, 
+                       rt.description AS type_description,
+                       h.name AS hotel_name,
+                       COALESCE(NULLIF(r.name, ''), CONCAT('Phòng ', rt.name, ' ', r.room_number)) AS display_name,
+                       COALESCE(r.price_per_day, r.price, rt.base_price) AS effective_price_day,
+                       COALESCE(r.price_per_hour, 100000) AS effective_price_hour,
+                       COALESCE(r.price_overnight, 600000) AS effective_price_overnight,
+                       COALESCE(NULLIF(r.image_url, ''), (SELECT ri.image_url FROM room_images ri WHERE ri.room_type_id = rt.id AND ri.is_primary = 1 LIMIT 1), 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=800&auto=format&fit=crop&q=80') AS effective_image,
+                       COALESCE(r.max_guests, (rt.capacity_adults + rt.capacity_children)) AS effective_guests,
+                       COALESCE(NULLIF(r.bed_type, ''), rt.bed_type) AS effective_bed_type,
+                       COALESCE(r.size_m2, rt.size_m2) AS effective_size_m2,
+                       COALESCE(NULLIF(r.view_direction, ''), rt.view_direction) AS effective_view_direction
+                FROM rooms r
+                INNER JOIN room_types rt ON r.room_type_id = rt.id
+                INNER JOIN hotels h ON rt.hotel_id = h.id
+                WHERE r.status != 'maintenance'";
+
+        $params = [];
+
+        // Lọc theo Hạng phòng (VIP / Standard)
+        if (!empty($filters['room_type'])) {
+            $sql .= " AND (rt.name = :room_type OR r.room_type_id = :room_type_val)";
+            $params[':room_type'] = $filters['room_type'];
+            $params[':room_type_val'] = ($filters['room_type'] === 'VIP') ? 1 : 2;
+        }
+
+        // Lọc theo từ khóa tìm kiếm (Tên phòng, số phòng, view)
+        if (!empty($filters['keyword'])) {
+            $kw = '%' . trim($filters['keyword']) . '%';
+            $sql .= " AND (r.name LIKE :kw1 OR r.room_number LIKE :kw2 OR rt.name LIKE :kw3 OR r.view_direction LIKE :kw4)";
+            $params[':kw1'] = $kw;
+            $params[':kw2'] = $kw;
+            $params[':kw3'] = $kw;
+            $params[':kw4'] = $kw;
+        }
+
+        // Lọc theo số lượng khách
+        if (!empty($filters['guests'])) {
+            $sql .= " AND r.max_guests >= :guests";
+            $params[':guests'] = (int)$filters['guests'];
+        }
+
+        // Lọc theo khoảng giá tối đa
+        if (!empty($filters['max_price'])) {
+            $sql .= " AND r.price_per_day <= :max_price";
+            $params[':max_price'] = (float)$filters['max_price'];
+        }
+
+        // Lọc theo hướng nhìn
+        if (!empty($filters['view_direction'])) {
+            $sql .= " AND r.view_direction LIKE :view_dir";
+            $params[':view_dir'] = '%' . trim($filters['view_direction']) . '%';
+        }
+
+        // Lọc theo loại giường
+        if (!empty($filters['bed_type'])) {
+            $sql .= " AND r.bed_type LIKE :bed_type";
+            $params[':bed_type'] = '%' . trim($filters['bed_type']) . '%';
+        }
+
+        $sql .= " ORDER BY (CASE WHEN rt.name = 'VIP' THEN 1 ELSE 2 END) ASC, r.floor ASC, r.room_number ASC";
+        return DB::fetchAll($sql, $params);
+    }
+
+    /**
      * Lấy danh sách phòng theo loại phòng
      */
     public function getByType(int $roomTypeId): array {
@@ -42,10 +115,8 @@ class RoomModel extends DB {
 
     /**
      * Thuật toán kiểm tra số lượng phòng còn trống theo khoảng ngày nhận/trả
-     * Tránh tình trạng trùng lịch (Overbooking)
      */
     public function countAvailableRooms(int $roomTypeId, string $checkIn, string $checkOut): int {
-        // 1. Tổng số phòng vật lý của loại phòng này đang ở trạng thái sẵn sàng đón khách
         $sqlTotal = "SELECT COUNT(*) AS total FROM rooms 
                      WHERE room_type_id = :type_id AND status != 'maintenance'";
         $totalRow = DB::fetchOne($sqlTotal, [':type_id' => $roomTypeId]);
@@ -53,7 +124,6 @@ class RoomModel extends DB {
 
         if ($totalRooms <= 0) return 0;
 
-        // 2. Đếm số phòng đã có khách đặt trùng khoảng thời gian (không tính đơn đã hủy)
         $sqlBooked = "SELECT COUNT(*) AS booked 
                       FROM booking_details bd
                       INNER JOIN bookings b ON bd.booking_id = b.id
@@ -67,8 +137,25 @@ class RoomModel extends DB {
         ]);
         $bookedCount = (int)($bookedRow['booked'] ?? 0);
 
-        // Số phòng trống = Tổng phòng khả dụng - Số phòng đã đặt
         return max(0, $totalRooms - $bookedCount);
+    }
+
+    /**
+     * Kiểm tra phòng cụ thể có trống trong khoảng thời gian hay không
+     */
+    public function isRoomAvailable(int $roomId, string $checkIn, string $checkOut): bool {
+        $sql = "SELECT COUNT(*) AS cnt 
+                FROM booking_details bd
+                INNER JOIN bookings b ON bd.booking_id = b.id
+                WHERE bd.room_id = :room_id
+                  AND b.booking_status NOT IN ('cancelled')
+                  AND (bd.check_in < :check_out AND bd.check_out > :check_in)";
+        $row = DB::fetchOne($sql, [
+            ':room_id'   => $roomId,
+            ':check_in'  => $checkIn,
+            ':check_out' => $checkOut
+        ]);
+        return ((int)($row['cnt'] ?? 0)) === 0;
     }
 
     /**
@@ -104,17 +191,17 @@ class RoomModel extends DB {
     }
 
     /**
-     * Tạo thêm phòng vật lý mới với đầy đủ thông số tùy chỉnh riêng của phòng
+     * Tạo thêm phòng mới với tên phòng, hạng phòng và cấu hình 3 mức giá
      */
     public function create(array $data): int {
-        $sql = "INSERT INTO rooms (room_type_id, room_number, floor, max_guests, price, image_url, bed_type, size_m2, view_direction, status, notes) 
-                VALUES (:room_type_id, :room_number, :floor, :max_guests, :price, :image_url, :bed_type, :size_m2, :view_direction, :status, :notes)";
+        $sql = "INSERT INTO rooms (name, room_type_id, room_number, floor, max_guests, price, price_per_hour, price_per_day, price_overnight, image_url, bed_type, size_m2, view_direction, status, notes) 
+                VALUES (:name, :room_type_id, :room_number, :floor, :max_guests, :price, :price_per_hour, :price_per_day, :price_overnight, :image_url, :bed_type, :size_m2, :view_direction, :status, :notes)";
         DB::execute($sql, $data);
         return (int)DB::lastInsertId();
     }
 
     /**
-     * Lấy chi tiết một phòng vật lý theo ID kèm thông tin loại phòng và khách sạn
+     * Lấy chi tiết một phòng theo ID kèm tên phòng, hạng phòng và cấu hình 3 mức giá
      */
     public function getById(int $id): ?array {
         $sql = "SELECT r.*, 
@@ -122,8 +209,12 @@ class RoomModel extends DB {
                        rt.hotel_id, 
                        rt.base_price AS default_base_price,
                        h.name AS hotel_name,
-                       COALESCE(r.price, rt.base_price) AS effective_price,
-                       COALESCE(NULLIF(r.image_url, ''), (SELECT ri.image_url FROM room_images ri WHERE ri.room_type_id = rt.id AND ri.is_primary = 1 LIMIT 1)) AS effective_image,
+                       h.address AS hotel_address,
+                       COALESCE(NULLIF(r.name, ''), CONCAT('Phòng ', rt.name, ' ', r.room_number)) AS display_name,
+                       COALESCE(r.price_per_day, r.price, rt.base_price) AS effective_price_day,
+                       COALESCE(r.price_per_hour, 100000) AS effective_price_hour,
+                       COALESCE(r.price_overnight, 600000) AS effective_price_overnight,
+                       COALESCE(NULLIF(r.image_url, ''), (SELECT ri.image_url FROM room_images ri WHERE ri.room_type_id = rt.id AND ri.is_primary = 1 LIMIT 1), 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=800&auto=format&fit=crop&q=80') AS effective_image,
                        COALESCE(r.max_guests, (rt.capacity_adults + rt.capacity_children)) AS effective_guests,
                        COALESCE(NULLIF(r.bed_type, ''), rt.bed_type) AS effective_bed_type,
                        COALESCE(r.size_m2, rt.size_m2) AS effective_size_m2,
@@ -149,35 +240,43 @@ class RoomModel extends DB {
     }
 
     /**
-     * Cập nhật thông tin phòng vật lý (số phòng, loại phòng, tầng, số người, giá, ảnh, giường, diện tích, view, trạng thái, ghi chú)
+     * Cập nhật thông tin phòng (Tên phòng, số phòng, hạng phòng, 3 mức giá, tầng, số người, ảnh, giường, diện tích, view, trạng thái, ghi chú)
      */
     public function update(int $id, array $data): bool {
         $sql = "UPDATE rooms 
-                SET room_type_id   = :room_type_id,
-                    room_number    = :room_number,
-                    floor          = :floor,
-                    max_guests     = :max_guests,
-                    price          = :price,
-                    image_url      = :image_url,
-                    bed_type       = :bed_type,
-                    size_m2        = :size_m2,
-                    view_direction = :view_direction,
-                    status         = :status,
-                    notes          = :notes
+                SET name            = :name,
+                    room_type_id    = :room_type_id,
+                    room_number     = :room_number,
+                    floor           = :floor,
+                    max_guests      = :max_guests,
+                    price           = :price,
+                    price_per_hour  = :price_per_hour,
+                    price_per_day   = :price_per_day,
+                    price_overnight = :price_overnight,
+                    image_url       = :image_url,
+                    bed_type        = :bed_type,
+                    size_m2         = :size_m2,
+                    view_direction  = :view_direction,
+                    status          = :status,
+                    notes           = :notes
                 WHERE id = :id";
         $params = [
-            ':id'             => $id,
-            ':room_type_id'   => (int)$data['room_type_id'],
-            ':room_number'    => $data['room_number'],
-            ':floor'          => (int)$data['floor'],
-            ':max_guests'     => (int)($data['max_guests'] ?? 2),
-            ':price'          => !empty($data['price']) ? (float)$data['price'] : null,
-            ':image_url'      => !empty($data['image_url']) ? $data['image_url'] : null,
-            ':bed_type'       => !empty($data['bed_type']) ? $data['bed_type'] : null,
-            ':size_m2'        => !empty($data['size_m2']) ? (int)$data['size_m2'] : null,
-            ':view_direction' => !empty($data['view_direction']) ? $data['view_direction'] : null,
-            ':status'         => $data['status'],
-            ':notes'          => $data['notes'] ?? ''
+            ':id'              => $id,
+            ':name'            => !empty($data['name']) ? $data['name'] : null,
+            ':room_type_id'    => (int)$data['room_type_id'],
+            ':room_number'     => $data['room_number'],
+            ':floor'           => (int)$data['floor'],
+            ':max_guests'      => (int)($data['max_guests'] ?? 2),
+            ':price'           => !empty($data['price_per_day']) ? (float)$data['price_per_day'] : (!empty($data['price']) ? (float)$data['price'] : 1000000.00),
+            ':price_per_hour'  => !empty($data['price_per_hour']) ? (float)$data['price_per_hour'] : 100000.00,
+            ':price_per_day'   => !empty($data['price_per_day']) ? (float)$data['price_per_day'] : 1000000.00,
+            ':price_overnight' => !empty($data['price_overnight']) ? (float)$data['price_overnight'] : 600000.00,
+            ':image_url'       => !empty($data['image_url']) ? $data['image_url'] : null,
+            ':bed_type'        => !empty($data['bed_type']) ? $data['bed_type'] : null,
+            ':size_m2'         => !empty($data['size_m2']) ? (int)$data['size_m2'] : null,
+            ':view_direction'  => !empty($data['view_direction']) ? $data['view_direction'] : null,
+            ':status'          => $data['status'],
+            ':notes'           => $data['notes'] ?? ''
         ];
         return DB::execute($sql, $params) > 0;
     }

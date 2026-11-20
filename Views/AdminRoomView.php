@@ -174,33 +174,38 @@ $baseUrl = Config::getBaseUrl();
             <div class="card" style="margin-bottom: 24px;">
                 <div class="card-header">
                     <div>
-                        <h4 class="card-title">+ Thêm Buồng Phòng Mới Vào Hotel Manager</h4>
+                        <h4 class="card-title">+ Thêm Phòng Mới</h4>
                         <p style="font-size: 13px; color: var(--admin-text-muted); margin-top: 2px;">
-                            Chọn hạng phòng để đánh dấu phân loại (VIP / Standard), nhập số phòng, tầng, số người, giá, hướng nhìn và ảnh riêng của phòng.
+                            Cấu hình tên phòng, số phòng, chọn hạng phòng (VIP hoặc Standard) và cấu hình trực tiếp 3 mức giá: theo giờ, qua đêm và cả ngày.
                         </p>
                     </div>
                 </div>
                 <form action="<?= $baseUrl ?>adminRoom/store" method="POST" enctype="multipart/form-data" style="padding: 20px 24px;">
-                    <!-- DÒNG 1: THÔNG TIN CƠ BẢN -->
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 16px;">
+                    <!-- DÒNG 1: TÊN PHÒNG & SỐ PHÒNG & HẠNG PHÒNG & TẦNG & SỐ KHÁCH -->
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 16px;">
+                        <div>
+                            <label class="form-label-admin">Tên Phòng</label>
+                            <input type="text" name="name" placeholder="Ví dụ: Phòng Panorama 401..." class="form-control-admin">
+                        </div>
+
+                        <div>
+                            <label class="form-label-admin">Số Phòng *</label>
+                            <input type="text" name="room_number" required placeholder="Ví dụ: P.106, VIP-405..." class="form-control-admin">
+                        </div>
+
                         <div>
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                                <label class="form-label-admin" style="margin-bottom: 0;">Hạng Phòng (Phân Loại) *</label>
-                                <button type="button" id="btnOpenManageTypes" style="background: none; border: none; color: var(--admin-gold); font-size: 11px; font-weight: 700; cursor: pointer; text-decoration: underline;">⚙ Quản lý Hạng phòng</button>
+                                <label class="form-label-admin" style="margin-bottom: 0;">Hạng Phòng *</label>
+                                <button type="button" id="btnOpenManageTypes" style="background: none; border: none; color: var(--admin-gold); font-size: 11px; font-weight: 700; cursor: pointer; text-decoration: underline;">⚙ Quản lý Hạng</button>
                             </div>
                             <select name="room_type_id" id="add_room_type_id" required class="form-control-admin">
                                 <option value="">-- Chọn Hạng Phòng --</option>
                                 <?php foreach ($roomTypes as $rt): ?>
-                                    <option value="<?= $rt['id'] ?>" data-price="<?= $rt['base_price'] ?>" data-bed="<?= htmlspecialchars($rt['bed_type']) ?>" data-view="<?= htmlspecialchars($rt['view_direction']) ?>" data-size="<?= $rt['size_m2'] ?>">
-                                        <?= htmlspecialchars($rt['name']) ?> (Mặc định: <?= Helper::formatVND($rt['base_price']) ?>/đêm)
+                                    <option value="<?= $rt['id'] ?>">
+                                        <?= htmlspecialchars($rt['name']) ?>
                                     </option>
                                 <?php endforeach; ?>
                             </select>
-                        </div>
-
-                        <div>
-                            <label class="form-label-admin">Số Phòng (Mã Buồng) *</label>
-                            <input type="text" name="room_number" required placeholder="Ví dụ: P.106, VIP-405..." class="form-control-admin">
                         </div>
 
                         <div>
@@ -209,19 +214,39 @@ $baseUrl = Config::getBaseUrl();
                         </div>
 
                         <div>
-                            <label class="form-label-admin">Số Người Tối Đa (Khách) *</label>
+                            <label class="form-label-admin">Số Người Tối Đa *</label>
                             <input type="number" name="max_guests" value="2" min="1" max="10" required class="form-control-admin">
                         </div>
                     </div>
 
-                    <!-- DÒNG 2: THÔNG SỐ RIÊNG CỦA PHÒNG -->
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 16px;">
-                        <div>
-                            <label class="form-label-admin">Giá Phòng Riêng / Đêm (VNĐ)</label>
-                            <input type="number" name="price" placeholder="Để trống để lấy theo hạng phòng" min="100000" step="50000" class="form-control-admin">
-                            <span style="font-size: 11px; color: var(--admin-text-muted);">* Nếu để trống, hệ thống tự động áp dụng giá cơ bản của hạng phòng.</span>
-                        </div>
+                    <!-- DÒNG 2: CẤU HÌNH BỘ 3 MỨC GIÁ LINH HOẠT THEO MÔ HÌNH KHÁCH SẠN -->
+                    <div style="background: #F8FAFC; border: 1.5px dashed #CBD5E1; border-radius: 10px; padding: 16px 20px; margin-bottom: 18px;">
+                        <span style="display: block; font-size: 13px; font-weight: 800; color: var(--admin-navy); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.05em;">
+                            💰 Cấu Hình 3 Mức Giá Riêng Của Phòng
+                        </span>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+                            <div>
+                                <label class="form-label-admin" style="color: #0369A1;">⏱️ Giá Thuê Theo Giờ (VNĐ/giờ) *</label>
+                                <input type="number" name="price_per_hour" value="100000" min="20000" step="10000" required class="form-control-admin" style="border-color: #BAE6FD; font-weight: 700;">
+                                <span style="font-size: 11px; color: var(--admin-text-muted);">Mặc định áp dụng cho khách thuê theo giờ</span>
+                            </div>
 
+                            <div>
+                                <label class="form-label-admin" style="color: #4338CA;">🌙 Giá Thuê Qua Đêm (VNĐ/đêm) *</label>
+                                <input type="number" name="price_overnight" value="650000" min="100000" step="50000" required class="form-control-admin" style="border-color: #C7D2FE; font-weight: 700;">
+                                <span style="font-size: 11px; color: var(--admin-text-muted);">Khung giờ nhận 21:00 - trả 11:00 hôm sau</span>
+                            </div>
+
+                            <div>
+                                <label class="form-label-admin" style="color: #92400E;">☀️ Giá Thuê Cả Ngày (VNĐ/ngày) *</label>
+                                <input type="number" name="price_per_day" value="1200000" min="100000" step="50000" required class="form-control-admin" style="border-color: #FDE68A; font-weight: 700;">
+                                <span style="font-size: 11px; color: var(--admin-text-muted);">Khung giờ nhận 14:00 - trả 12:00 hôm sau</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- DÒNG 3: THÔNG SỐ KHÔNG GIAN -->
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 16px;">
                         <div>
                             <label class="form-label-admin">Hướng Nhìn (View)</label>
                             <input type="text" name="view_direction" placeholder="Ví dụ: Ocean View, Garden View..." class="form-control-admin">
@@ -236,9 +261,18 @@ $baseUrl = Config::getBaseUrl();
                             <label class="form-label-admin">Diện Tích (m²)</label>
                             <input type="number" name="size_m2" placeholder="Ví dụ: 45..." min="15" max="500" class="form-control-admin">
                         </div>
+
+                        <div>
+                            <label class="form-label-admin">Trạng Thái Ban Đầu</label>
+                            <select name="status" class="form-control-admin">
+                                <option value="available">Trống (Sẵn sàng đón khách)</option>
+                                <option value="cleaning">Đang dọn dẹp</option>
+                                <option value="maintenance">Bảo trì kỹ thuật</option>
+                            </select>
+                        </div>
                     </div>
 
-                    <!-- DÒNG 3: HÌNH ẢNH & TRẠNG THÁI & GHI CHÚ -->
+                    <!-- DÒNG 4: HÌNH ẢNH & GHI CHÚ -->
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 20px;">
                         <div>
                             <label class="form-label-admin">Ảnh Phòng (Dán URL Ảnh)</label>
@@ -250,18 +284,9 @@ $baseUrl = Config::getBaseUrl();
                             <input type="file" name="image_file" accept="image/*" class="form-control-admin" style="padding: 7px 10px;">
                         </div>
 
-                        <div>
-                            <label class="form-label-admin">Trạng Thái Ban Đầu</label>
-                            <select name="status" class="form-control-admin">
-                                <option value="available">Trống (Sẵn sàng đón khách)</option>
-                                <option value="cleaning">Đang dọn dẹp</option>
-                                <option value="maintenance">Bảo trì kỹ thuật</option>
-                            </select>
-                        </div>
-
-                        <div>
+                        <div style="grid-column: span 2;">
                             <label class="form-label-admin">Ghi Chú Chi Tiết</label>
-                            <input type="text" name="notes" placeholder="Góc yên tĩnh, gần thang máy..." class="form-control-admin">
+                            <input type="text" name="notes" placeholder="Góc yên tĩnh, gần thang máy, ban công rộng..." class="form-control-admin">
                         </div>
                     </div>
 
@@ -307,12 +332,12 @@ $baseUrl = Config::getBaseUrl();
                         <thead>
                             <tr>
                                 <th style="width: 70px;">Ảnh</th>
-                                <th>Số Phòng</th>
+                                <th>Tên Phòng &amp; Số Phòng</th>
                                 <th>Hạng Phòng</th>
                                 <th>Tầng</th>
                                 <th>Sức Chứa</th>
-                                <th>Giá / Đêm</th>
-                                <th>Chi Tiết Phòng</th>
+                                <th>Bảng Giá</th>
+                                <th>Chi Tiết Không Gian</th>
                                 <th>Trạng Thái</th>
                                 <th>Ghi Chú</th>
                                 <th style="text-align: right;">Hành Động</th>
@@ -326,11 +351,14 @@ $baseUrl = Config::getBaseUrl();
                                     if (strpos($roomImg, 'http') !== 0) {
                                         $roomImg = $baseUrl . ltrim($roomImg, '/');
                                     }
-                                    $roomPrice = $rm['effective_price'] ?? $rm['price'] ?? $rm['base_price'];
+                                    $roomPriceHour = $rm['effective_price_hour'] ?? 100000;
+                                    $roomPriceOvernight = $rm['effective_price_overnight'] ?? 600000;
+                                    $roomPriceDay = $rm['effective_price_day'] ?? 1200000;
                                     $roomGuests = $rm['effective_guests'] ?? $rm['max_guests'] ?? 2;
                                     $roomBed = $rm['effective_bed_type'] ?? $rm['bed_type'] ?? '';
                                     $roomView = $rm['effective_view_direction'] ?? $rm['view_direction'] ?? '';
                                     $roomSize = $rm['effective_size_m2'] ?? $rm['size_m2'] ?? '';
+                                    $displayName = $rm['display_name'] ?? ('Phòng ' . $rm['room_number']);
                                 ?>
                                 <tr class="room-row-item" 
                                     data-roomtype="<?= htmlspecialchars($rm['room_type_name']) ?>" 
@@ -340,7 +368,8 @@ $baseUrl = Config::getBaseUrl();
                                         <img src="<?= htmlspecialchars($roomImg) ?>" alt="Phòng <?= htmlspecialchars($rm['room_number']) ?>" style="width: 60px; height: 44px; object-fit: cover; border-radius: 6px; border: 1px solid var(--admin-border); background: #F1F5F9;">
                                     </td>
                                     <td>
-                                        <strong style="font-size: 15px; color: var(--admin-navy);">P. <?= htmlspecialchars($rm['room_number']) ?></strong>
+                                        <strong style="font-size: 14.5px; color: var(--admin-navy); display: block;"><?= htmlspecialchars($displayName) ?></strong>
+                                        <span style="font-size: 12px; color: var(--admin-gold); font-weight: 700;">Buồng: <?= htmlspecialchars($rm['room_number']) ?></span>
                                     </td>
                                     <td>
                                         <span class="<?= $isVipRoom ? 'badge-vip' : 'badge-standard' ?>">
@@ -356,9 +385,11 @@ $baseUrl = Config::getBaseUrl();
                                         </span>
                                     </td>
                                     <td>
-                                        <span style="font-weight: 700; color: var(--admin-gold); font-size: 14px;">
-                                            <?= Helper::formatVND($roomPrice) ?>
-                                        </span>
+                                        <div style="font-size: 12px; line-height: 1.6;">
+                                            <div style="color: #0369A1; font-weight: 700;">⏱️ <?= Helper::formatVND($roomPriceHour) ?>/h</div>
+                                            <div style="color: #4338CA; font-weight: 700;">🌙 <?= Helper::formatVND($roomPriceOvernight) ?>/đêm</div>
+                                            <div style="color: #92400E; font-weight: 700;">☀️ <?= Helper::formatVND($roomPriceDay) ?>/ngày</div>
+                                        </div>
                                     </td>
                                     <td style="font-size: 12.5px; color: var(--admin-text-muted); line-height: 1.4;">
                                         <?php if ($roomSize): ?><div>📐 <?= $roomSize ?> m²</div><?php endif; ?>
@@ -378,11 +409,14 @@ $baseUrl = Config::getBaseUrl();
                                         <button type="button" 
                                                 class="btn-action-sm btn-action-edit btn-edit-room"
                                                 data-id="<?= $rm['id'] ?>"
+                                                data-name="<?= htmlspecialchars($rm['name'] ?? '') ?>"
                                                 data-number="<?= htmlspecialchars($rm['room_number']) ?>"
                                                 data-type-id="<?= $rm['room_type_id'] ?>"
                                                 data-floor="<?= $rm['floor'] ?>"
                                                 data-guests="<?= $roomGuests ?>"
-                                                data-price="<?= $rm['price'] ?? '' ?>"
+                                                data-price-hour="<?= $roomPriceHour ?>"
+                                                data-price-overnight="<?= $roomPriceOvernight ?>"
+                                                data-price-day="<?= $roomPriceDay ?>"
                                                 data-bed="<?= htmlspecialchars($roomBed) ?>"
                                                 data-size="<?= $roomSize ?>"
                                                 data-view="<?= htmlspecialchars($roomView) ?>"
@@ -425,61 +459,82 @@ $baseUrl = Config::getBaseUrl();
             <input type="hidden" name="room_id" id="edit_room_id" value="">
 
             <div class="modal-body">
-                <!-- DÒNG 1: HẠNG PHÒNG & SỐ PHÒNG & TẦNG & SỐ NGƯỜI -->
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
-                    <div class="form-group-admin">
-                        <label class="form-label-admin">Hạng Phòng (Đánh dấu phân loại) *</label>
+                <!-- DÒNG 1: TÊN PHÒNG & SỐ PHÒNG & HẠNG PHÒNG -->
+                <div style="display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 14px; margin-bottom: 14px;">
+                    <div class="form-group-admin" style="margin-bottom: 0;">
+                        <label class="form-label-admin">Tên Phòng</label>
+                        <input type="text" name="name" id="edit_name" placeholder="Ví dụ: Phòng VIP 401..." class="form-control-admin">
+                    </div>
+
+                    <div class="form-group-admin" style="margin-bottom: 0;">
+                        <label class="form-label-admin">Số Phòng *</label>
+                        <input type="text" name="room_number" id="edit_room_number" required class="form-control-admin">
+                    </div>
+
+                    <div class="form-group-admin" style="margin-bottom: 0;">
+                        <label class="form-label-admin">Hạng Phòng *</label>
                         <select name="room_type_id" id="edit_room_type_id" required class="form-control-admin">
                             <?php foreach ($roomTypes as $rt): ?>
-                                <option value="<?= $rt['id'] ?>"><?= htmlspecialchars($rt['name']) ?> (Mặc định: <?= Helper::formatVND($rt['base_price']) ?>/đêm)</option>
+                                <option value="<?= $rt['id'] ?>"><?= htmlspecialchars($rt['name']) ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
-
-                    <div class="form-group-admin">
-                        <label class="form-label-admin">Số Phòng (Mã Buồng) *</label>
-                        <input type="text" name="room_number" id="edit_room_number" required class="form-control-admin">
-                    </div>
                 </div>
 
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
-                    <div class="form-group-admin">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
+                    <div class="form-group-admin" style="margin-bottom: 0;">
                         <label class="form-label-admin">Tầng *</label>
                         <input type="number" name="floor" id="edit_floor" min="1" max="50" required class="form-control-admin">
                     </div>
 
-                    <div class="form-group-admin">
-                        <label class="form-label-admin">Số Người Tối Đa (Khách) *</label>
+                    <div class="form-group-admin" style="margin-bottom: 0;">
+                        <label class="form-label-admin">Số Người Tối Đa *</label>
                         <input type="number" name="max_guests" id="edit_max_guests" min="1" max="10" required class="form-control-admin">
                     </div>
                 </div>
 
-                <!-- DÒNG 2: GIÁ RIÊNG & VIEW & GIƯỜNG & DIỆN TÍCH -->
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
-                    <div class="form-group-admin">
-                        <label class="form-label-admin">Giá Riêng / Đêm (VNĐ)</label>
-                        <input type="number" name="price" id="edit_price" placeholder="Để trống để dùng giá hạng phòng" min="100000" step="50000" class="form-control-admin">
-                    </div>
+                <!-- DÒNG 2: BỘ 3 MỨC GIÁ LINH HOẠT -->
+                <div style="background: #F8FAFC; border: 1.5px dashed #CBD5E1; border-radius: 10px; padding: 14px 16px; margin-bottom: 16px;">
+                    <span style="display: block; font-size: 12px; font-weight: 800; color: var(--admin-navy); margin-bottom: 10px; text-transform: uppercase;">
+                        💰 Cấu Hình 3 Mức Giá Riêng Của Phòng Này
+                    </span>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;">
+                        <div>
+                            <label class="form-label-admin" style="color: #0369A1;">⏱️ Giá Theo Giờ *</label>
+                            <input type="number" name="price_per_hour" id="edit_price_per_hour" min="20000" step="10000" required class="form-control-admin" style="font-weight: 700; border-color: #BAE6FD;">
+                        </div>
 
-                    <div class="form-group-admin">
-                        <label class="form-label-admin">Hướng Nhìn (View)</label>
-                        <input type="text" name="view_direction" id="edit_view_direction" placeholder="Ví dụ: Ocean View, Garden View..." class="form-control-admin">
+                        <div>
+                            <label class="form-label-admin" style="color: #4338CA;">🌙 Giá Qua Đêm *</label>
+                            <input type="number" name="price_overnight" id="edit_price_overnight" min="100000" step="50000" required class="form-control-admin" style="font-weight: 700; border-color: #C7D2FE;">
+                        </div>
+
+                        <div>
+                            <label class="form-label-admin" style="color: #92400E;">☀️ Giá Cả Ngày *</label>
+                            <input type="number" name="price_per_day" id="edit_price_per_day" min="100000" step="50000" required class="form-control-admin" style="font-weight: 700; border-color: #FDE68A;">
+                        </div>
                     </div>
                 </div>
 
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
-                    <div class="form-group-admin">
-                        <label class="form-label-admin">Loại Giường</label>
-                        <input type="text" name="bed_type" id="edit_bed_type" placeholder="Ví dụ: 1 King Bed, 2 Twin Beds..." class="form-control-admin">
+                <!-- DÒNG 3: VIEW & GIƯỜNG & DIỆN TÍCH -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 14px;">
+                    <div class="form-group-admin" style="margin-bottom: 0;">
+                        <label class="form-label-admin">Hướng Nhìn (View)</label>
+                        <input type="text" name="view_direction" id="edit_view_direction" placeholder="Ví dụ: Ocean View..." class="form-control-admin">
                     </div>
 
-                    <div class="form-group-admin">
+                    <div class="form-group-admin" style="margin-bottom: 0;">
+                        <label class="form-label-admin">Loại Giường</label>
+                        <input type="text" name="bed_type" id="edit_bed_type" placeholder="Ví dụ: 1 King Bed..." class="form-control-admin">
+                    </div>
+
+                    <div class="form-group-admin" style="margin-bottom: 0;">
                         <label class="form-label-admin">Diện Tích (m²)</label>
                         <input type="number" name="size_m2" id="edit_size_m2" placeholder="Ví dụ: 45..." min="15" max="500" class="form-control-admin">
                     </div>
                 </div>
 
-                <!-- DÒNG 3: ẢNH PHÒNG & UPLOAD -->
+                <!-- DÒNG 4: ẢNH PHÒNG & UPLOAD -->
                 <div class="form-group-admin" style="background: #F8FAFC; border: 1px solid var(--admin-border); border-radius: 8px; padding: 14px;">
                     <label class="form-label-admin">Ảnh Đại Diện Của Phòng Này</label>
                     <div style="display: flex; gap: 14px; align-items: center; margin-bottom: 10px;">
@@ -644,11 +699,14 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.btn-edit-room').forEach(btn => {
         btn.addEventListener('click', () => {
             document.getElementById('edit_room_id').value = btn.getAttribute('data-id');
+            document.getElementById('edit_name').value = btn.getAttribute('data-name') || '';
             document.getElementById('edit_room_number').value = btn.getAttribute('data-number');
             document.getElementById('edit_room_type_id').value = btn.getAttribute('data-type-id');
             document.getElementById('edit_floor').value = btn.getAttribute('data-floor');
             document.getElementById('edit_max_guests').value = btn.getAttribute('data-guests') || 2;
-            document.getElementById('edit_price').value = btn.getAttribute('data-price') || '';
+            document.getElementById('edit_price_per_hour').value = btn.getAttribute('data-price-hour') || 100000;
+            document.getElementById('edit_price_overnight').value = btn.getAttribute('data-price-overnight') || 600000;
+            document.getElementById('edit_price_per_day').value = btn.getAttribute('data-price-day') || 1200000;
             document.getElementById('edit_view_direction').value = btn.getAttribute('data-view') || '';
             document.getElementById('edit_bed_type').value = btn.getAttribute('data-bed') || '';
             document.getElementById('edit_size_m2').value = btn.getAttribute('data-size') || '';
@@ -657,7 +715,8 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('edit_status').value = btn.getAttribute('data-status');
             document.getElementById('edit_notes').value = btn.getAttribute('data-notes') || '';
 
-            document.getElementById('modalEditTitle').textContent = `Chỉnh Sửa Phòng: ${btn.getAttribute('data-number')}`;
+            const pName = btn.getAttribute('data-name') || ('Phòng ' + btn.getAttribute('data-number'));
+            document.getElementById('modalEditTitle').textContent = `Chỉnh Sửa: ${pName} (${btn.getAttribute('data-number')})`;
             roomModal.classList.add('open');
         });
     });

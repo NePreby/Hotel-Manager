@@ -42,9 +42,7 @@ $currentSegment = explode('/', $currentRoute)[0] ?: 'home';
             <nav>
                 <ul class="nav-links">
                     <li><a href="<?= $baseUrl ?>home" class="nav-link <?= $currentSegment === 'home' ? 'active' : '' ?>">Trang Chủ</a></li>
-                    <li><a href="<?= $baseUrl ?>room" class="nav-link <?= $currentSegment === 'room' ? 'active' : '' ?>">Hạng Phòng &amp; Biệt Thự</a></li>
-                    <li><a href="<?= $baseUrl ?>service" class="nav-link <?= $currentSegment === 'service' ? 'active' : '' ?>">Dịch Vụ &amp; Tiện Ích</a></li>
-                    <li><a href="<?= $baseUrl ?>about" class="nav-link <?= $currentSegment === 'about' ? 'active' : '' ?>">Về Hotel Manager</a></li>
+                    <li><a href="<?= $baseUrl ?>room" class="nav-link <?= $currentSegment === 'room' ? 'active' : '' ?>">Danh Sách Phòng</a></li>
                 </ul>
             </nav>
 

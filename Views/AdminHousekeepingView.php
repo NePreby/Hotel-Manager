@@ -137,7 +137,7 @@ $baseUrl = Config::getBaseUrl();
             <!-- HEADER & CHUYỂN NHANH -->
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 14px;">
                 <div>
-                    <h2 style="font-size: 24px; font-weight: 800; color: var(--admin-navy);">Quản Lý Buồng Phòng (Housekeeping)</h2>
+                    <h2 style="font-size: 24px; font-weight: 800; color: var(--admin-navy);">Quản Lý Buồng Phòng</h2>
                     <p style="font-size: 13.5px; color: var(--admin-text-muted); margin-top: 4px;">
                         Theo dõi thời gian thực trạng thái buồng phòng, dọn dẹp vệ sinh và sẵn sàng đón khách.
                     </p>
@@ -145,7 +145,7 @@ $baseUrl = Config::getBaseUrl();
 
                 <a href="<?= $baseUrl ?>adminRoom" class="btn-admin btn-admin-outline" style="padding: 10px 18px; font-size: 13px;">
                     <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
-                    Quản Lý Danh Mục Phòng (Thêm / Sửa / Xóa) &rarr;
+                    Quản Lý Phòng &rarr;
                 </a>
             </div>
 
@@ -153,7 +153,7 @@ $baseUrl = Config::getBaseUrl();
             <div class="status-kpi-grid">
                 <div class="status-kpi-card kpi-available">
                     <div>
-                        <div class="kpi-label">Phòng Trống (Sẵn Sàng)</div>
+                        <div class="kpi-label">Phòng Trống</div>
                         <div class="kpi-num" style="color: #059669;"><?= $stats['available'] ?></div>
                     </div>
                     <span style="width: 44px; height: 44px; border-radius: 50%; background: #D1FAE5; color: #059669; display: flex; align-items: center; justify-content: center; font-size: 20px;">✓</span>
@@ -222,7 +222,7 @@ $baseUrl = Config::getBaseUrl();
                             <?php endforeach; ?>
                         </select>
 
-                        <input type="text" id="hk_room_search" placeholder="Số phòng (101, 202)..." style="padding: 8px 12px; border: 1px solid var(--admin-border); border-radius: 8px; font-size: 13px; width: 140px;">
+                        <input type="text" id="hk_room_search" placeholder="Số phòng..." style="padding: 8px 12px; border: 1px solid var(--admin-border); border-radius: 8px; font-size: 13px; width: 140px;">
                     </div>
                 </div>
             </div>
@@ -237,10 +237,10 @@ $baseUrl = Config::getBaseUrl();
 
                     <!-- CHÚ THÍCH MÀU TRẠNG THÁI -->
                     <div style="display: flex; gap: 16px; font-size: 12px; flex-wrap: wrap;">
-                        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; background: #D1FAE5; border: 1px solid #10B981; border-radius: 3px;"></span> Trống (Available)</span>
-                        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; background: #FEE2E2; border: 1px solid #EF4444; border-radius: 3px;"></span> Có khách (Occupied)</span>
-                        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; background: #FEF3C7; border: 1px solid #F59E0B; border-radius: 3px;"></span> Dọn dẹp (Cleaning)</span>
-                        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; background: #E2E8F0; border: 1px solid #64748B; border-radius: 3px;"></span> Bảo trì (Maintenance)</span>
+                        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; background: #D1FAE5; border: 1px solid #10B981; border-radius: 3px;"></span> Trống</span>
+                        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; background: #FEE2E2; border: 1px solid #EF4444; border-radius: 3px;"></span> Có khách</span>
+                        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; background: #FEF3C7; border: 1px solid #F59E0B; border-radius: 3px;"></span> Dọn dẹp</span>
+                        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; background: #E2E8F0; border: 1px solid #64748B; border-radius: 3px;"></span> Bảo trì</span>
                     </div>
                 </div>
 
@@ -277,7 +277,7 @@ $baseUrl = Config::getBaseUrl();
                                     <form action="<?= $baseUrl ?>adminHousekeeping/mark_cleaned" method="POST" style="margin: 0;">
                                         <input type="hidden" name="room_id" value="<?= $rm['id'] ?>">
                                         <button type="submit" class="btn-clean-done" title="Xác nhận buồng phòng đã dọn dẹp sạch sẽ">
-                                            ✓ Đã Dọn Xong (Sẵn Sàng)
+                                            ✓ Đã Dọn Xong
                                         </button>
                                     </form>
                                 <?php endif; ?>
@@ -286,10 +286,10 @@ $baseUrl = Config::getBaseUrl();
                                 <form action="<?= $baseUrl ?>adminHousekeeping/update_status" method="POST" style="margin: 0;">
                                     <input type="hidden" name="room_id" value="<?= $rm['id'] ?>">
                                     <select name="status" onchange="this.form.submit()" style="width: 100%; padding: 6px 8px; font-size: 11px; border: 1px solid var(--admin-border); border-radius: 6px; background: #FFFFFF; font-family: inherit; font-weight: 500;">
-                                        <option value="available" <?= ($rm['status'] === 'available') ? 'selected' : '' ?>>Chuyển: Trống (Sẵn sàng)</option>
+                                        <option value="available" <?= ($rm['status'] === 'available') ? 'selected' : '' ?>>Chuyển: Trống</option>
                                         <option value="occupied" <?= ($rm['status'] === 'occupied') ? 'selected' : '' ?>>Chuyển: Có khách</option>
                                         <option value="cleaning" <?= ($rm['status'] === 'cleaning') ? 'selected' : '' ?>>Chuyển: Cần dọn dẹp</option>
-                                        <option value="maintenance" <?= ($rm['status'] === 'maintenance') ? 'selected' : '' ?>>Chuyển: Bảo trì kỹ thuật</option>
+                                        <option value="maintenance" <?= ($rm['status'] === 'maintenance') ? 'selected' : '' ?>>Chuyển: Bảo trì</option>
                                     </select>
                                 </form>
                             </div>

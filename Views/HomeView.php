@@ -11,27 +11,27 @@ require_once __DIR__ . '/Layout/ClientHeader.php';
     <div class="hero-content">
         <span class="hero-subtitle">Khách Sạn 5 Sao Quốc Tế</span>
         <h1 class="hero-title"><?= htmlspecialchars($hotel['name'] ?? 'Hotel Manager') ?></h1>
-        <p class="hero-desc">Đắm mình trong không gian nghỉ dưỡng biệt lập hướng biển với 2 hạng phòng chuẩn mực: VIP thượng lưu và Standard thanh lịch, cùng dịch vụ quản gia 24/7.</p>
+        <p class="hero-desc">Đắm mình trong không gian nghỉ dưỡng thượng lưu bên bờ biển với 2 hạng phòng chuẩn mực: VIP sang trọng và Standard thanh lịch. Đặt phòng linh hoạt theo Giờ, Qua Đêm hoặc Cả Ngày.</p>
         
         <!-- SEARCH DOCK CHO HOTEL MANAGER -->
         <form action="<?= $baseUrl ?>room" method="GET" class="search-dock">
             <div class="search-field">
-                <label class="search-label">Chọn Hạng Phòng</label>
-                <select name="type_id" class="search-input">
-                    <option value="">Cả 2 Hạng Phòng (VIP &amp; Standard)</option>
-                    <option value="1">Hạng Phòng VIP</option>
-                    <option value="2">Hạng Phòng Standard</option>
+                <label class="search-label">Hạng Phòng</label>
+                <select name="room_type" class="search-input">
+                    <option value="">Tất Cả Hạng Phòng</option>
+                    <option value="VIP">Hạng VIP</option>
+                    <option value="Standard">Hạng Standard</option>
                 </select>
             </div>
 
             <div class="search-field">
                 <label class="search-label">Ngày Nhận Phòng</label>
-                <input type="date" name="check_in" id="home_check_in" class="search-input" min="<?= date('Y-m-d', strtotime('+1 day')) ?>" value="<?= date('Y-m-d', strtotime('+1 day')) ?>" required>
+                <input type="date" name="check_in" id="home_check_in" class="search-input" min="<?= date('Y-m-d') ?>" value="<?= date('Y-m-d', strtotime('+1 day')) ?>" required>
             </div>
 
             <div class="search-field">
                 <label class="search-label">Ngày Trả Phòng</label>
-                <input type="date" name="check_out" id="home_check_out" class="search-input" min="<?= date('Y-m-d', strtotime('+1 day')) ?>" value="<?= date('Y-m-d', strtotime('+3 days')) ?>" required>
+                <input type="date" name="check_out" id="home_check_out" class="search-input" min="<?= date('Y-m-d') ?>" value="<?= date('Y-m-d', strtotime('+2 days')) ?>" required>
             </div>
 
             <div class="search-field">
@@ -44,65 +44,105 @@ require_once __DIR__ . '/Layout/ClientHeader.php';
             </div>
 
             <button type="submit" class="btn btn-gold btn-block" style="height: 44px; margin-top: auto;">
-                Tìm Phòng Trống
+                Tìm Phòng Ngay
             </button>
         </form>
     </div>
 </section>
 
-<!-- DANH MỤC 2 HẠNG PHÒNG HOTEL MANAGER: VIP & STANDARD -->
+<!-- DANH MỤC PHÒNG NỔI BẬT HOTEL MANAGER -->
 <section class="container" style="margin-top: 60px;">
     <div class="section-header" style="text-align: center;">
-        <span class="section-subtitle">Bộ Sưu Tập Nghỉ Dưỡng Chuẩn 5 Sao</span>
-        <h2 class="section-title">2 Hạng Phòng Khách Sạn Hotel Manager</h2>
+        <span class="section-subtitle">Bộ Sưu Tập Buồng Phòng Chuẩn 5 Sao</span>
+        <h2 class="section-title">Danh Sách Buồng Phòng Nổi Bật</h2>
         <p style="color: var(--text-muted); font-size: 15px; max-width: 650px; margin: 10px auto 0;">
-            Lựa chọn không gian nghỉ dưỡng hoàn hảo giữa Hạng VIP xa hoa view biển trực diện và Hạng Standard tiện nghi, ấm cúng.
+            Lựa chọn không gian nghỉ dưỡng hoàn hảo giữa Hạng VIP xa hoa view biển và Hạng Standard tiện nghi, ấm cúng.
         </p>
     </div>
 
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 32px; max-width: 1080px; margin: 0 auto;">
-        <?php foreach ($allRoomTypes as $room): ?>
-            <?php $isVip = ($room['id'] == 1 || strtoupper($room['name']) === 'VIP'); ?>
-            <div class="stay-card" style="box-shadow: var(--shadow-md); border-top: 5px solid <?= $isVip ? 'var(--secondary)' : 'var(--primary)' ?>;">
-                <div class="stay-card-media" style="height: 260px;">
-                    <img src="<?= htmlspecialchars($room['primary_image']) ?>" alt="<?= htmlspecialchars($room['name']) ?>" class="stay-card-img" loading="lazy">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 28px; margin-top: 30px;">
+        <?php foreach ($featuredRooms as $rm): ?>
+            <?php 
+                $isVip = ($rm['room_type_id'] == 1 || strtoupper($rm['room_type_name'] ?? '') === 'VIP');
+                $roomImg = !empty($rm['effective_image']) ? $rm['effective_image'] : ($rm['image_url'] ?? 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=800&auto=format&fit=crop&q=80');
+                if (strpos($roomImg, 'http') !== 0) {
+                    $roomImg = $baseUrl . ltrim($roomImg, '/');
+                }
+                $displayName = !empty($rm['name']) ? $rm['name'] : ($rm['display_name'] ?? ('Phòng ' . $rm['room_number']));
+                $priceHour = (float)($rm['effective_price_hour'] ?? 100000);
+                $priceOvernight = (float)($rm['effective_price_overnight'] ?? 600000);
+                $priceDay = (float)($rm['effective_price_day'] ?? 1200000);
+            ?>
+            <div class="stay-card" style="box-shadow: var(--shadow-sm); border-top: 4px solid <?= $isVip ? 'var(--secondary)' : 'var(--primary)' ?>; display: flex; flex-direction: column;">
+                <div class="stay-card-media" style="height: 220px; position: relative;">
+                    <img src="<?= htmlspecialchars($roomImg) ?>" alt="<?= htmlspecialchars($displayName) ?>" class="stay-card-img" loading="lazy">
                     <span class="stay-card-badge" style="background: <?= $isVip ? 'rgba(197, 160, 89, 0.95)' : 'rgba(15, 23, 42, 0.9)' ?>; color: #FFFFFF; font-weight: 800;">
-                        <?= $isVip ? '★ HẠNG PHÒNG VIP' : '✦ HẠNG STANDARD' ?>
+                        <?= $isVip ? '★ HẠNG VIP' : '✦ HẠNG STANDARD' ?>
+                    </span>
+                    <span style="position: absolute; bottom: 10px; left: 12px; background: rgba(15, 23, 42, 0.85); color: #FFFFFF; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px;">
+                        Số Phòng: <?= htmlspecialchars($rm['room_number']) ?> &bull; Tầng <?= htmlspecialchars($rm['floor']) ?>
                     </span>
                 </div>
-                <div class="stay-card-body" style="padding: 24px;">
+                <div class="stay-card-body" style="padding: 20px; flex-grow: 1; display: flex; flex-direction: column;">
                     <span class="stay-card-hotel">Khách Sạn Hotel Manager</span>
-                    <h3 class="stay-card-title" style="font-size: 24px; margin-bottom: 8px;">Phòng <?= htmlspecialchars($room['name']) ?></h3>
-                    
-                    <p style="font-size: 13.5px; color: var(--text-muted); line-height: 1.6; margin-bottom: 16px;">
-                        <?= htmlspecialchars($room['description']) ?>
-                    </p>
+                    <h3 class="stay-card-title" style="font-size: 18px; margin-bottom: 6px;">
+                        <a href="<?= $baseUrl ?>room/detail/<?= $rm['id'] ?>" style="color: inherit; text-decoration: none;">
+                            <?= htmlspecialchars($displayName) ?>
+                        </a>
+                    </h3>
 
-                    <div class="stay-card-specs" style="margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border);">
-                        <span><strong>Giường:</strong> <?= htmlspecialchars($room['bed_type']) ?></span>
+                    <div class="stay-card-specs" style="font-size: 12.5px; margin-bottom: 12px;">
+                        <span><?= htmlspecialchars($rm['effective_bed_type'] ?? '1 King Bed') ?></span>
                         <span>&bull;</span>
-                        <span><strong>Diện tích:</strong> <?= htmlspecialchars($room['size_m2']) ?> m²</span>
+                        <span><?= htmlspecialchars($rm['effective_size_m2'] ?? 35) ?> m²</span>
                         <span>&bull;</span>
-                        <span><strong>Hướng:</strong> <?= htmlspecialchars($room['view_direction']) ?></span>
+                        <span><?= htmlspecialchars($rm['effective_view_direction'] ?? 'City View') ?></span>
                     </div>
 
-                    <div class="stay-card-footer">
-                        <div class="stay-card-price" style="font-size: 24px;">
-                            <?= Helper::formatVND($room['base_price']) ?>
-                            <span>/ đêm</span>
+                    <!-- BẢNG 3 MỨC GIÁ -->
+                    <div style="background: var(--surface-dim); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-bottom: 14px;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; text-align: center;">
+                            <div style="background: #FFFFFF; padding: 5px 2px; border-radius: 4px; border: 1px solid #E2E8F0;">
+                                <div style="font-size: 9.5px; color: #0284C7; font-weight: 700;">⏱️ Theo Giờ</div>
+                                <div style="font-size: 11.5px; font-weight: 800; color: #0F172A;"><?= Helper::formatVND($priceHour) ?></div>
+                            </div>
+                            <div style="background: #FFFFFF; padding: 5px 2px; border-radius: 4px; border: 1px solid #E2E8F0;">
+                                <div style="font-size: 9.5px; color: #6366F1; font-weight: 700;">🌙 Qua Đêm</div>
+                                <div style="font-size: 11.5px; font-weight: 800; color: #0F172A;"><?= Helper::formatVND($priceOvernight) ?></div>
+                            </div>
+                            <div style="background: #FFFFFF; padding: 5px 2px; border-radius: 4px; border: 1px solid #E2E8F0;">
+                                <div style="font-size: 9.5px; color: #B45309; font-weight: 700;">☀️ Cả Ngày</div>
+                                <div style="font-size: 11.5px; font-weight: 800; color: #0F172A;"><?= Helper::formatVND($priceDay) ?></div>
+                            </div>
                         </div>
-                        <a href="<?= $baseUrl ?>room/detail/<?= $room['id'] ?>" class="btn <?= $isVip ? 'btn-gold' : 'btn-outline' ?>" style="padding: 10px 22px; font-weight: 700;">
-                            Xem Chi Tiết &amp; Đặt Phòng
+                    </div>
+
+                    <div class="stay-card-footer" style="margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border);">
+                        <div>
+                            <span style="font-size: 11px; color: var(--text-muted); display: block;">Chỉ từ</span>
+                            <div class="stay-card-price" style="font-size: 18px;">
+                                <?= Helper::formatVND($priceHour) ?>
+                                <span style="font-size: 12px;">/ giờ</span>
+                            </div>
+                        </div>
+                        <a href="<?= $baseUrl ?>room/detail/<?= $rm['id'] ?>" class="btn <?= $isVip ? 'btn-gold' : 'btn-outline' ?> btn-sm" style="font-weight: 700; padding: 8px 14px;">
+                            Xem &amp; Đặt &rarr;
                         </a>
                     </div>
                 </div>
             </div>
         <?php endforeach; ?>
     </div>
+
+    <div style="text-align: center; margin-top: 40px;">
+        <a href="<?= $baseUrl ?>room" class="btn btn-primary" style="padding: 12px 32px; font-size: 15px; font-weight: 700;">
+            Khám Phá Toàn Bộ Buồng Phòng Hotel Manager &rarr;
+        </a>
+    </div>
 </section>
 
 <!-- GIỚI THIỆU KHÁCH SẠN HOTEL MANAGER -->
-<section id="about" class="container" style="margin-top: 90px;">
+<section class="container" style="margin-top: 90px;">
     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center;">
         <div>
             <span class="section-subtitle">Về Khách Sạn Hotel Manager</span>
@@ -114,7 +154,7 @@ require_once __DIR__ . '/Layout/ClientHeader.php';
                 <div style="background: #FFFFFF; padding: 18px; border-radius: 12px; border: 1px solid var(--border);">
                     <div class="value-num">5 Sao</div>
                     <div class="value-title">Tiêu Chuẩn Quốc Tế</div>
-                    <p style="font-size: 12.5px; color: var(--text-muted); margin-top: 4px;">Quản gia phục vụ 24/7 chu toàn từng khoảnh khắc.</p>
+                    <p style="font-size: 12.5px; color: var(--text-muted); margin-top: 4px;">Dịch vụ quản gia và lễ tân 24/7 chu toàn từng khoảnh khắc.</p>
                 </div>
                 <div style="background: #FFFFFF; padding: 18px; border-radius: 12px; border: 1px solid var(--border);">
                     <div class="value-num">500m</div>
@@ -123,7 +163,7 @@ require_once __DIR__ . '/Layout/ClientHeader.php';
                 </div>
             </div>
             <div style="margin-top: 24px;">
-                <a href="<?= $baseUrl ?>about" class="btn btn-outline">Tìm Hiểu Thêm Về Chúng Tôi &rarr;</a>
+                <a href="<?= $baseUrl ?>room" class="btn btn-gold">Đặt Phòng Nghỉ Ngay &rarr;</a>
             </div>
         </div>
         <div style="position: relative;">
@@ -137,7 +177,7 @@ require_once __DIR__ . '/Layout/ClientHeader.php';
 </section>
 
 <!-- DỊCH VỤ & TIỆN ÍCH 5 SAO -->
-<section id="services" class="container" style="margin-top: 100px; margin-bottom: 80px;">
+<section class="container" style="margin-top: 100px; margin-bottom: 80px;">
     <div class="section-header" style="text-align: center;">
         <span class="section-subtitle">Dịch Vụ Nghỉ Dưỡng Vượt Trội</span>
         <h2 class="section-title">Tiện Nghi Độc Quyền Tại Hotel Manager</h2>
@@ -183,10 +223,6 @@ require_once __DIR__ . '/Layout/ClientHeader.php';
                 <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5;">Cocktail đặc chế độc quyền cùng âm nhạc Jazz acoustic trên tầng cao.</p>
             </div>
         </div>
-    </div>
-
-    <div style="text-align: center; margin-top: 32px;">
-        <a href="<?= $baseUrl ?>service" class="btn btn-outline" style="padding: 10px 28px;">Xem Toàn Bộ Dịch Vụ &amp; Tiện Ích &rarr;</a>
     </div>
 </section>
 

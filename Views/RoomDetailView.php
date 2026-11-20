@@ -4,16 +4,20 @@ use Core\Config;
 $baseUrl = Config::getBaseUrl();
 require_once __DIR__ . '/Layout/ClientHeader.php';
 
-$nights = Helper::calculateNights($checkIn, $checkOut);
-$estimatedTotal = $room['base_price'] * $nights;
+$displayName = !empty($room['name']) ? $room['name'] : ($room['display_name'] ?? ('Phòng ' . $room['room_number']));
+$isVip = ($room['room_type_id'] == 1 || strtoupper($room['room_type_name'] ?? '') === 'VIP');
 
-// Chuẩn bị album tối thiểu 5 ảnh chất lượng cao để hiển thị Mosaic Grid chuẩn quốc tế
+$priceHour = (float)($room['effective_price_hour'] ?? 100000);
+$priceOvernight = (float)($room['effective_price_overnight'] ?? 650000);
+$priceDay = (float)($room['effective_price_day'] ?? 1200000);
+
+// Chuẩn bị album ảnh
 $galleryImages = [];
 if (!empty($images)) {
     foreach ($images as $img) {
         $galleryImages[] = [
             'url' => $img['image_url'],
-            'caption' => !empty($img['caption']) ? $img['caption'] : $room['name']
+            'caption' => !empty($img['caption']) ? $img['caption'] : $displayName
         ];
     }
 }
@@ -31,7 +35,6 @@ while (count($galleryImages) < 5 && $fbIndex < count($curatedFallbacks)) {
     $galleryImages[] = $curatedFallbacks[$fbIndex++];
 }
 
-// Hàm render SVG Icon tương ứng với mã tiện nghi
 function renderAmenityIcon(string $code): string {
     return match ($code) {
         'private_pool' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/></svg>',
@@ -49,23 +52,28 @@ function renderAmenityIcon(string $code): string {
 
 <div class="container" style="margin-top: 40px; margin-bottom: 80px;">
     <!-- TIÊU ĐỀ & ĐỊA ĐIỂM -->
-    <div class="detail-header-block">
-        <span class="section-subtitle">Khách Sạn <?= htmlspecialchars($room['hotel_name']) ?> &bull; 5 Sao Quốc Tế</span>
-        <h1 style="font-size: 38px; margin-top: 4px; margin-bottom: 6px;">Phòng <?= htmlspecialchars($room['name']) ?></h1>
+    <div class="detail-header-block" style="margin-bottom: 24px;">
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+            <span style="background: <?= $isVip ? '#FEF3C7' : '#E2E8F0' ?>; color: <?= $isVip ? '#92400E' : '#1E293B' ?>; font-weight: 800; padding: 4px 12px; border-radius: 6px; font-size: 13px;">
+                <?= $isVip ? '★ HẠNG VIP' : '✦ HẠNG STANDARD' ?>
+            </span>
+            <span style="font-size: 14px; color: var(--text-muted); font-weight: 600;">
+                Buồng Phòng: <strong><?= htmlspecialchars($room['room_number']) ?></strong> &bull; Tầng <?= htmlspecialchars($room['floor']) ?>
+            </span>
+        </div>
+        <h1 style="font-size: 36px; margin: 0 0 8px;"><?= htmlspecialchars($displayName) ?></h1>
         <p style="color: var(--text-muted); font-size: 14.5px;">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline-block; vertical-align: -1px; margin-right: 4px;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-            <?= htmlspecialchars($room['hotel_address']) ?>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline-block; vertical-align: -2px; margin-right: 4px;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Khách Sạn <?= htmlspecialchars($room['hotel_name']) ?> &bull; <?= htmlspecialchars($room['hotel_address'] ?? 'Võ Nguyên Giáp, Ngũ Hành Sơn, Đà Nẵng') ?>
         </p>
     </div>
 
     <!-- MOSAIC 5-PHOTO GALLERY -->
     <div class="mosaic-gallery" id="roomGallery">
-        <!-- ẢNH LỚN BÊN TRÁI -->
         <div class="mosaic-main" onclick="openLightbox(0)">
             <img src="<?= htmlspecialchars($galleryImages[0]['url']) ?>" alt="<?= htmlspecialchars($galleryImages[0]['caption']) ?>">
         </div>
 
-        <!-- 4 ẢNH NHỎ LƯỚI 2x2 BÊN PHẢI -->
         <div class="mosaic-grid-sub">
             <?php for ($i = 1; $i <= 4; $i++): ?>
                 <?php if (isset($galleryImages[$i])): ?>
@@ -76,7 +84,6 @@ function renderAmenityIcon(string $code): string {
             <?php endfor; ?>
         </div>
 
-        <!-- NÚT XEM TẤT CẢ ẢNH -->
         <button type="button" class="mosaic-badge-btn" onclick="openLightbox(0)">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
             Xem tất cả <?= count($galleryImages) ?> ảnh
@@ -84,59 +91,84 @@ function renderAmenityIcon(string $code): string {
     </div>
 
     <!-- NỘI DUNG CHI TIẾT & BOOKING DOCK -->
-    <div class="detail-main-layout">
+    <div class="detail-main-layout" style="display: grid; grid-template-columns: 1fr 420px; gap: 40px; margin-top: 36px; align-items: start;">
         <!-- CỘT TRÁI: THÔNG TIN CHI TIẾT -->
         <div>
             <!-- THANH THÔNG SỐ BUỒNG PHÒNG -->
-            <div class="detail-specs-strip">
+            <div class="detail-specs-strip" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; background: var(--surface); padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--border); margin-bottom: 32px;">
                 <div class="detail-spec-item">
-                    <span class="detail-spec-label">Diện Tích</span>
-                    <p class="detail-spec-val"><?= htmlspecialchars($room['size_m2']) ?> m²</p>
+                    <span class="detail-spec-label" style="font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700;">Diện Tích</span>
+                    <p class="detail-spec-val" style="font-size: 16px; font-weight: 700; color: var(--primary); margin: 4px 0 0;"><?= htmlspecialchars($room['effective_size_m2'] ?? 40) ?> m²</p>
                 </div>
                 <div class="detail-spec-item">
-                    <span class="detail-spec-label">Loại Giường</span>
-                    <p class="detail-spec-val"><?= htmlspecialchars($room['bed_type']) ?></p>
+                    <span class="detail-spec-label" style="font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700;">Loại Giường</span>
+                    <p class="detail-spec-val" style="font-size: 16px; font-weight: 700; color: var(--primary); margin: 4px 0 0;"><?= htmlspecialchars($room['effective_bed_type'] ?? '1 King Bed') ?></p>
                 </div>
                 <div class="detail-spec-item">
-                    <span class="detail-spec-label">Sức Chứa</span>
-                    <p class="detail-spec-val"><?= htmlspecialchars($room['capacity_adults']) ?> người lớn, <?= htmlspecialchars($room['capacity_children']) ?> trẻ em</p>
+                    <span class="detail-spec-label" style="font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700;">Sức Chứa</span>
+                    <p class="detail-spec-val" style="font-size: 16px; font-weight: 700; color: var(--primary); margin: 4px 0 0;">👥 <?= htmlspecialchars($room['effective_guests'] ?? $room['max_guests'] ?? 2) ?> khách</p>
                 </div>
                 <div class="detail-spec-item">
-                    <span class="detail-spec-label">Tầm Nhìn</span>
-                    <p class="detail-spec-val"><?= htmlspecialchars($room['view_direction']) ?></p>
+                    <span class="detail-spec-label" style="font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700;">Tầm Nhìn</span>
+                    <p class="detail-spec-val" style="font-size: 16px; font-weight: 700; color: var(--primary); margin: 4px 0 0;"><?= htmlspecialchars($room['effective_view_direction'] ?? 'Ocean View') ?></p>
                 </div>
             </div>
 
+            <!-- BẢNG TỔNG QUAN 3 MỨC GIÁ -->
+            <div style="background: #F8FAFC; border: 1.5px solid #E2E8F0; border-radius: 12px; padding: 20px; margin-bottom: 36px;">
+                <h3 style="font-size: 17px; font-weight: 800; color: var(--primary); margin-bottom: 14px; text-transform: uppercase; letter-spacing: 0.05em;">
+                    💰 Biểu Phí &amp; 3 Hình Thức Thuê Phòng
+                </h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px;">
+                    <div style="background: #FFFFFF; border: 1px solid #BAE6FD; border-radius: 8px; padding: 14px;">
+                        <span style="font-size: 12px; font-weight: 700; color: #0284C7; display: block; margin-bottom: 4px;">⏱️ THEO GIỜ</span>
+                        <div style="font-size: 20px; font-weight: 800; color: #0F172A;"><?= Helper::formatVND($priceHour) ?></div>
+                        <span style="font-size: 12px; color: var(--text-muted);">Mỗi giờ thuê</span>
+                    </div>
+
+                    <div style="background: #FFFFFF; border: 1px solid #C7D2FE; border-radius: 8px; padding: 14px;">
+                        <span style="font-size: 12px; font-weight: 700; color: #4338CA; display: block; margin-bottom: 4px;">🌙 QUA ĐÊM</span>
+                        <div style="font-size: 20px; font-weight: 800; color: #0F172A;"><?= Helper::formatVND($priceOvernight) ?></div>
+                        <span style="font-size: 12px; color: var(--text-muted);">21:00 - 11:00 hôm sau</span>
+                    </div>
+
+                    <div style="background: #FFFFFF; border: 1px solid #FDE68A; border-radius: 8px; padding: 14px;">
+                        <span style="font-size: 12px; font-weight: 700; color: #92400E; display: block; margin-bottom: 4px;">☀️ CẢ NGÀY</span>
+                        <div style="font-size: 20px; font-weight: 800; color: #0F172A;"><?= Helper::formatVND($priceDay) ?></div>
+                        <span style="font-size: 12px; color: var(--text-muted);">Nhận 14:00 - Trả 12:00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MÔ TẢ KHÔNG GIAN -->
             <div style="margin-bottom: 40px;">
-                <h3 style="font-size: 22px; margin-bottom: 14px;">Mô Tả Không Gian</h3>
-                <p style="line-height: 1.85; color: #334155; font-size: 15px; white-space: pre-line;"><?= htmlspecialchars($room['description']) ?></p>
+                <h3 style="font-size: 22px; margin-bottom: 14px;">Mô Tả Không Gian &amp; Thiết Kế</h3>
+                <p style="line-height: 1.85; color: #334155; font-size: 15px; white-space: pre-line;">
+                    <?= htmlspecialchars($room['notes'] ?? ($room['description'] ?? 'Không gian phòng nghỉ được thiết kế tinh tế theo tiêu chuẩn 5 sao quốc tế, trang bị đầy đủ nội thất cao cấp và mang lại cảm giác thư thái tối đa.')) ?>
+                </p>
             </div>
 
-            <!-- TIỆN NGHI CAO CẤP VỚI SVG ICONS -->
+            <!-- TIỆN NGHI CAO CẤP -->
             <div style="margin-bottom: 44px;">
-                <h3 style="font-size: 22px; margin-bottom: 20px;">Đặc Quyền &amp; Tiện Nghi Buồng Phòng</h3>
-                <div class="amenities-grid">
+                <h3 style="font-size: 22px; margin-bottom: 20px;">Đặc Quyền &amp; Tiện Nghi Đi Kèm</h3>
+                <div class="amenities-grid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px;">
                     <?php if (!empty($amenities)): ?>
                         <?php foreach ($amenities as $amenity): ?>
-                            <div class="amenity-card">
-                                <div class="amenity-icon-wrap">
+                            <div class="amenity-card" style="display: flex; align-items: center; gap: 12px; background: var(--surface); padding: 12px 16px; border-radius: 8px; border: 1px solid var(--border);">
+                                <div class="amenity-icon-wrap" style="color: var(--secondary);">
                                     <?= renderAmenityIcon($amenity['code'] ?? '') ?>
                                 </div>
-                                <span class="amenity-name"><?= htmlspecialchars($amenity['name']) ?></span>
+                                <span class="amenity-name" style="font-size: 14px; font-weight: 500; color: var(--primary);"><?= htmlspecialchars($amenity['name']) ?></span>
                             </div>
                         <?php endforeach; ?>
                     <?php else: ?>
-                        <div class="amenity-card">
-                            <div class="amenity-icon-wrap">
-                                <?= renderAmenityIcon('buffet_breakfast') ?>
-                            </div>
-                            <span class="amenity-name">Bữa sáng buffet thượng hạng miễn phí</span>
+                        <div class="amenity-card" style="display: flex; align-items: center; gap: 12px; background: var(--surface); padding: 12px 16px; border-radius: 8px; border: 1px solid var(--border);">
+                            <div class="amenity-icon-wrap" style="color: var(--secondary);"><?= renderAmenityIcon('buffet_breakfast') ?></div>
+                            <span class="amenity-name" style="font-size: 14px; font-weight: 500;">Bữa sáng buffet thượng hạng miễn phí</span>
                         </div>
-                        <div class="amenity-card">
-                            <div class="amenity-icon-wrap">
-                                <?= renderAmenityIcon('high_speed_wifi') ?>
-                            </div>
-                            <span class="amenity-name">Wifi tốc độ cao 500Mbps toàn khu</span>
+                        <div class="amenity-card" style="display: flex; align-items: center; gap: 12px; background: var(--surface); padding: 12px 16px; border-radius: 8px; border: 1px solid var(--border);">
+                            <div class="amenity-icon-wrap" style="color: var(--secondary);"><?= renderAmenityIcon('high_speed_wifi') ?></div>
+                            <span class="amenity-name" style="font-size: 14px; font-weight: 500;">Wifi tốc độ cao phủ sóng toàn phòng</span>
                         </div>
                     <?php endif; ?>
                 </div>
@@ -147,7 +179,7 @@ function renderAmenityIcon(string $code): string {
                 <h3 style="font-size: 22px; margin-bottom: 20px;">Đánh Giá Từ Khách Hàng (<?= count($reviews) ?>)</h3>
                 <?php if (empty($reviews)): ?>
                     <div style="background: var(--surface); padding: 32px; border-radius: var(--radius-md); border: 1px solid var(--border); text-align: center;">
-                        <p style="color: var(--text-muted); font-size: 14.5px;">Chưa có đánh giá nào cho loại phòng này. Hãy là vị khách đầu tiên trải nghiệm dịch vụ nghỉ dưỡng độc bản!</p>
+                        <p style="color: var(--text-muted); font-size: 14.5px;">Chưa có đánh giá nào cho phòng này. Hãy là vị khách đầu tiên trải nghiệm dịch vụ nghỉ dưỡng thượng lưu!</p>
                     </div>
                 <?php else: ?>
                     <div style="display: flex; flex-direction: column; gap: 16px;">
@@ -169,66 +201,128 @@ function renderAmenityIcon(string $code): string {
             </div>
         </div>
 
-        <!-- CỘT PHẢI: STICKY BOOKING DOCK -->
-        <aside class="sticky-booking-card">
-            <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border);">
+        <!-- CỘT PHẢI: INTERACTIVE BOOKING DOCK VỚI 3 HÌNH THỨC THUÊ -->
+        <aside class="sticky-booking-card" style="background: #FFFFFF; border: 1.5px solid var(--border); border-radius: 14px; padding: 24px; box-shadow: var(--shadow-md); position: sticky; top: 90px;">
+            <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border);">
                 <div>
-                    <span style="font-size: 28px; font-weight: 800; color: var(--primary);" id="price_per_night" data-price="<?= $room['base_price'] ?>">
-                        <?= Helper::formatVND($room['base_price']) ?>
+                    <span style="font-size: 26px; font-weight: 800; color: var(--primary);" id="display_active_price">
+                        <?= Helper::formatVND($priceDay) ?>
                     </span>
-                    <span style="font-size: 13px; color: var(--text-muted); font-weight: 500;">/ đêm</span>
+                    <span style="font-size: 13px; color: var(--text-muted); font-weight: 500;" id="display_active_unit">/ ngày</span>
                 </div>
-                <?php if ($availableCount > 0): ?>
-                    <span class="badge badge-success">Còn <?= $availableCount ?> phòng trống</span>
-                <?php else: ?>
-                    <span class="badge badge-danger">Hết phòng</span>
-                <?php endif; ?>
+                <span class="badge badge-success" style="background: #D1FAE5; color: #065F46; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700;">
+                    Sẵn sàng đón khách
+                </span>
             </div>
 
-            <form action="<?= $baseUrl ?>booking" method="GET">
-                <input type="hidden" name="room_type_id" value="<?= $room['id'] ?>">
-
-                <div class="form-group">
-                    <label class="form-label">Ngày Nhận Phòng (Check-in)</label>
-                    <input type="date" name="check_in" id="check_in_input" class="form-control" 
-                           min="<?= date('Y-m-d', strtotime('+1 day')) ?>" 
-                           value="<?= htmlspecialchars($checkIn) ?>" required>
-                    <small style="display: block; font-size: 11px; color: var(--text-muted); margin-top: 4px;">* Tối thiểu từ ngày mai</small>
+            <!-- TAB LỰA CHỌN HÌNH THỨC THUÊ -->
+            <div style="margin-bottom: 18px;">
+                <label class="form-label" style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); display: block; margin-bottom: 8px;">
+                    Lựa Chọn Hình Thức Đặt Phòng:
+                </label>
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px;" id="bookingTypeTabs">
+                    <button type="button" class="type-tab-btn active" data-type="daily" style="padding: 10px 4px; border: 1.5px solid var(--primary); background: var(--primary); color: #FFFFFF; border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer; text-align: center;">
+                        ☀️ Cả Ngày
+                    </button>
+                    <button type="button" class="type-tab-btn" data-type="overnight" style="padding: 10px 4px; border: 1.5px solid var(--border); background: #F8FAFC; color: var(--text); border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer; text-align: center;">
+                        🌙 Qua Đêm
+                    </button>
+                    <button type="button" class="type-tab-btn" data-type="hourly" style="padding: 10px 4px; border: 1.5px solid var(--border); background: #F8FAFC; color: var(--text); border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer; text-align: center;">
+                        ⏱️ Theo Giờ
+                    </button>
                 </div>
+            </div>
 
-                <div class="form-group">
-                    <label class="form-label">Ngày Trả Phòng (Check-out)</label>
-                    <input type="date" name="check_out" id="check_out_input" class="form-control" 
-                           min="<?= htmlspecialchars($checkIn) ?>" 
-                           value="<?= htmlspecialchars($checkOut) ?>" required>
-                    <small style="display: block; font-size: 11px; color: var(--text-muted); margin-top: 4px;">* Tối thiểu từ ngày nhận phòng</small>
-                </div>
+            <form action="<?= $baseUrl ?>booking" method="GET" id="bookingForm">
+                <input type="hidden" name="room_id" value="<?= $room['id'] ?>">
+                <input type="hidden" name="booking_type" id="input_booking_type" value="daily">
 
-                <!-- TÍNH TOÁN DỰ KIẾN -->
-                <div class="booking-calc-box">
-                    <div class="booking-calc-row">
-                        <span>Thời gian lưu trú:</span>
-                        <strong id="nights_count" style="color: var(--primary);"><?= $nights ?> đêm</strong>
+                <!-- KHỐI 1: FORM CẢ NGÀY (DAILY) -->
+                <div id="section_daily">
+                    <div class="form-group" style="margin-bottom: 14px;">
+                        <label class="form-label">Ngày Nhận Phòng (14:00)</label>
+                        <input type="date" name="check_in" id="daily_check_in" class="form-control" 
+                               min="<?= date('Y-m-d') ?>" 
+                               value="<?= date('Y-m-d', strtotime('+1 day')) ?>" required>
                     </div>
-                    <div class="booking-calc-row">
-                        <span>Thuế GTGT &amp; Phí dịch vụ:</span>
+
+                    <div class="form-group" style="margin-bottom: 14px;">
+                        <label class="form-label">Ngày Trả Phòng (12:00)</label>
+                        <input type="date" name="check_out" id="daily_check_out" class="form-control" 
+                               min="<?= date('Y-m-d', strtotime('+1 day')) ?>" 
+                               value="<?= date('Y-m-d', strtotime('+2 days')) ?>" required>
+                    </div>
+                </div>
+
+                <!-- KHỐI 2: FORM QUA ĐÊM (OVERNIGHT) -->
+                <div id="section_overnight" style="display: none;">
+                    <div class="form-group" style="margin-bottom: 14px;">
+                        <label class="form-label">Ngày Nhận Phòng Qua Đêm</label>
+                        <input type="date" name="overnight_date" id="overnight_date" class="form-control" 
+                               min="<?= date('Y-m-d') ?>" 
+                               value="<?= date('Y-m-d') ?>">
+                        <span style="font-size: 11.5px; color: #4338CA; font-weight: 600; display: block; margin-top: 6px;">
+                            🌙 Khung giờ: Nhận từ 21:00 tối &bull; Trả trước 11:00 trưa hôm sau.
+                        </span>
+                    </div>
+                </div>
+
+                <!-- KHỐI 3: FORM THEO GIỜ (HOURLY) -->
+                <div id="section_hourly" style="display: none;">
+                    <div class="form-group" style="margin-bottom: 14px;">
+                        <label class="form-label">Ngày Thuê Phòng</label>
+                        <input type="date" name="hourly_date" id="hourly_date" class="form-control" 
+                               min="<?= date('Y-m-d') ?>" 
+                               value="<?= date('Y-m-d') ?>">
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="form-label">Giờ Nhận</label>
+                            <select name="check_in_time" id="hourly_time" class="form-control">
+                                <?php for ($h = 6; $h <= 22; $h++): ?>
+                                    <?php $t = sprintf('%02d:00', $h); ?>
+                                    <option value="<?= $t ?>" <?= ($h == 14) ? 'selected' : '' ?>><?= $t ?></option>
+                                <?php endfor; ?>
+                            </select>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="form-label">Thời Gian Thuê</label>
+                            <select name="hours" id="hourly_hours" class="form-control">
+                                <option value="1">1 giờ</option>
+                                <option value="2" selected>2 giờ</option>
+                                <option value="3">3 giờ</option>
+                                <option value="4">4 giờ</option>
+                                <option value="5">5 giờ</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TÍNH TOÁN CHI PHÍ THỜI GIAN THỰC -->
+                <div class="booking-calc-box" style="background: var(--surface-dim); padding: 16px; border-radius: 8px; margin-bottom: 20px;">
+                    <div class="booking-calc-row" style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px;">
+                        <span id="calc_label_duration">Thời gian lưu trú:</span>
+                        <strong id="calc_value_duration" style="color: var(--primary);">1 ngày</strong>
+                    </div>
+                    <div class="booking-calc-row" style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px;">
+                        <span>Đơn giá áp dụng:</span>
+                        <span id="calc_value_unit_price" style="font-weight: 600;"><?= Helper::formatVND($priceDay) ?></span>
+                    </div>
+                    <div class="booking-calc-row" style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 10px;">
+                        <span>Thuế &amp; Phí dịch vụ:</span>
                         <span style="color: var(--success); font-weight: 600;">Đã bao gồm</span>
                     </div>
-                    <div class="booking-calc-row total">
-                        <span>Tổng chi phí dự kiến:</span>
-                        <span id="total_calculated" style="color: var(--secondary); font-size: 18px; font-weight: 800;"><?= Helper::formatVND($estimatedTotal) ?></span>
+                    <div class="booking-calc-row total" style="display: flex; justify-content: space-between; font-size: 16px; font-weight: 800; padding-top: 10px; border-top: 1px solid #CBD5E1;">
+                        <span>Tổng chi phí:</span>
+                        <span id="calc_total_amount" style="color: var(--secondary); font-size: 20px;"><?= Helper::formatVND($priceDay) ?></span>
                     </div>
                 </div>
 
-                <?php if ($availableCount > 0): ?>
-                    <button type="submit" class="btn btn-gold btn-block" style="padding: 14px; font-size: 15px;">
-                        Tiến Hành Đặt Phòng
-                    </button>
-                <?php else: ?>
-                    <button type="button" class="btn btn-outline btn-block" disabled style="opacity: 0.6; cursor: not-allowed; padding: 14px;">
-                        Đã Hết Phòng Trong Kỳ Này
-                    </button>
-                <?php endif; ?>
+                <button type="submit" class="btn btn-gold btn-block" style="padding: 14px; font-size: 15px; font-weight: 700;">
+                    Tiến Hành Đặt Phòng Ngay &rarr;
+                </button>
             </form>
         </aside>
     </div>
@@ -262,8 +356,117 @@ function renderAmenityIcon(string $code): string {
 </div>
 
 <script>
-    // Lưu danh sách dữ liệu ảnh phòng vào biến JS
     window.galleryData = <?= json_encode($galleryImages) ?>;
+
+    const PRICE_HOUR = <?= $priceHour ?>;
+    const PRICE_OVERNIGHT = <?= $priceOvernight ?>;
+    const PRICE_DAY = <?= $priceDay ?>;
+
+    function formatVND(num) {
+        return new Intl.NumberFormat('vi-VN').format(num) + ' đ';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const tabBtns = document.querySelectorAll('.type-tab-btn');
+        const inputType = document.getElementById('input_booking_type');
+
+        const secDaily = document.getElementById('section_daily');
+        const secOvernight = document.getElementById('section_overnight');
+        const secHourly = document.getElementById('section_hourly');
+
+        const displayActivePrice = document.getElementById('display_active_price');
+        const displayActiveUnit = document.getElementById('display_active_unit');
+
+        const calcLabelDuration = document.getElementById('calc_label_duration');
+        const calcValueDuration = document.getElementById('calc_value_duration');
+        const calcValueUnitPrice = document.getElementById('calc_value_unit_price');
+        const calcTotalAmount = document.getElementById('calc_total_amount');
+
+        // Inputs
+        const dailyIn = document.getElementById('daily_check_in');
+        const dailyOut = document.getElementById('daily_check_out');
+        const overnightDate = document.getElementById('overnight_date');
+        const hourlyDate = document.getElementById('hourly_date');
+        const hourlyHours = document.getElementById('hourly_hours');
+
+        let currentType = 'daily';
+
+        function updateCalculation() {
+            if (currentType === 'daily') {
+                displayActivePrice.textContent = formatVND(PRICE_DAY);
+                displayActiveUnit.textContent = '/ ngày';
+
+                const inDate = new Date(dailyIn.value);
+                const outDate = new Date(dailyOut.value);
+                let diffTime = outDate - inDate;
+                let nights = Math.round(diffTime / (1000 * 60 * 60 * 24));
+                if (nights < 1 || isNaN(nights)) nights = 1;
+
+                const total = nights * PRICE_DAY;
+                calcLabelDuration.textContent = 'Thời gian lưu trú:';
+                calcValueDuration.textContent = nights + ' ngày';
+                calcValueUnitPrice.textContent = formatVND(PRICE_DAY) + '/ngày';
+                calcTotalAmount.textContent = formatVND(total);
+            } else if (currentType === 'overnight') {
+                displayActivePrice.textContent = formatVND(PRICE_OVERNIGHT);
+                displayActiveUnit.textContent = '/ đêm';
+
+                calcLabelDuration.textContent = 'Thời gian lưu trú:';
+                calcValueDuration.textContent = '1 đêm (21:00 - 11:00)';
+                calcValueUnitPrice.textContent = formatVND(PRICE_OVERNIGHT) + '/đêm';
+                calcTotalAmount.textContent = formatVND(PRICE_OVERNIGHT);
+            } else if (currentType === 'hourly') {
+                displayActivePrice.textContent = formatVND(PRICE_HOUR);
+                displayActiveUnit.textContent = '/ giờ';
+
+                const hours = parseInt(hourlyHours.value, 10) || 1;
+                const total = hours * PRICE_HOUR;
+
+                calcLabelDuration.textContent = 'Thời gian thuê:';
+                calcValueDuration.textContent = hours + ' giờ';
+                calcValueUnitPrice.textContent = formatVND(PRICE_HOUR) + '/giờ';
+                calcTotalAmount.textContent = formatVND(total);
+            }
+        }
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                tabBtns.forEach(b => {
+                    b.classList.remove('active');
+                    b.style.background = '#F8FAFC';
+                    b.style.borderColor = 'var(--border)';
+                    b.style.color = 'var(--text)';
+                });
+                btn.classList.add('active');
+                btn.style.background = 'var(--primary)';
+                btn.style.borderColor = 'var(--primary)';
+                btn.style.color = '#FFFFFF';
+
+                currentType = btn.getAttribute('data-type');
+                inputType.value = currentType;
+
+                secDaily.style.display = (currentType === 'daily') ? 'block' : 'none';
+                secOvernight.style.display = (currentType === 'overnight') ? 'block' : 'none';
+                secHourly.style.display = (currentType === 'hourly') ? 'block' : 'none';
+
+                updateCalculation();
+            });
+        });
+
+        if (dailyIn) dailyIn.addEventListener('change', () => {
+            dailyOut.min = dailyIn.value;
+            if (dailyOut.value <= dailyIn.value) {
+                const nextDay = new Date(dailyIn.value);
+                nextDay.setDate(nextDay.getDate() + 1);
+                dailyOut.value = nextDay.toISOString().split('T')[0];
+            }
+            updateCalculation();
+        });
+        if (dailyOut) dailyOut.addEventListener('change', updateCalculation);
+        if (hourlyHours) hourlyHours.addEventListener('change', updateCalculation);
+
+        updateCalculation();
+    });
 </script>
 
 <?php require_once __DIR__ . '/Layout/ClientFooter.php'; ?>
