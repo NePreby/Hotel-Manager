@@ -16,6 +16,7 @@ class VNPay {
         ?string $bankCode = null,
         ?string $customReturnUrl = null
     ): string {
+        date_default_timezone_set('Asia/Ho_Chi_Minh');
         $vnp_Url = Config::VNP_URL;
         $vnp_Returnurl = $customReturnUrl ?: Config::getVnpReturnUrl();
         $vnp_TmnCode = Config::VNP_TMN_CODE;
