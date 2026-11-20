@@ -53,14 +53,18 @@ class AdminRoom extends Controller {
             $allowedExtensions = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
             $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
             if (in_array($ext, $allowedExtensions)) {
-                $uploadDir = __DIR__ . '/../Public/uploads/rooms/';
-                if (!is_dir($uploadDir)) {
-                    mkdir($uploadDir, 0755, true);
-                }
-                $filename = 'room_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
-                $dest = $uploadDir . $filename;
-                if (move_uploaded_file($file['tmp_name'], $dest)) {
-                    return 'Public/uploads/rooms/' . $filename;
+                // Kiểm tra tính toàn vẹn và hợp lệ của ảnh bằng getimagesize
+                $imageInfo = @getimagesize($file['tmp_name']);
+                if ($imageInfo !== false) {
+                    $uploadDir = __DIR__ . '/../Public/uploads/rooms/';
+                    if (!is_dir($uploadDir)) {
+                        mkdir($uploadDir, 0755, true);
+                    }
+                    $filename = 'room_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
+                    $dest = $uploadDir . $filename;
+                    if (move_uploaded_file($file['tmp_name'], $dest)) {
+                        return 'Public/uploads/rooms/' . $filename;
+                    }
                 }
             }
         }

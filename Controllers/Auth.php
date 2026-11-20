@@ -31,6 +31,11 @@ class Auth extends Controller {
         }
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            if (!Helper::verifyCsrfToken($_POST['csrf_token'] ?? null)) {
+                Session::setFlash('error', 'Yêu cầu không hợp lệ hoặc phiên làm việc đã hết hạn (CSRF). Vui lòng tải lại trang.');
+                $this->redirect('auth/login');
+            }
+
             $email = trim($_POST['email'] ?? '');
             $password = $_POST['password'] ?? '';
 
@@ -75,6 +80,11 @@ class Auth extends Controller {
         }
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            if (!Helper::verifyCsrfToken($_POST['csrf_token'] ?? null)) {
+                Session::setFlash('error', 'Yêu cầu không hợp lệ hoặc phiên làm việc đã hết hạn (CSRF). Vui lòng tải lại trang.');
+                $this->redirect('auth/register');
+            }
+
             $name = trim($_POST['full_name'] ?? '');
             $email = trim($_POST['email'] ?? '');
             $phone = trim($_POST['phone'] ?? '');

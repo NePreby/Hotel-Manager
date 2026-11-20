@@ -1,0 +1,4 @@
+# Chặn tuyệt đối thực thi mọi loại script trong thư mục uploads
+<FilesMatch "\.(php|phtml|php3|php4|php5|php7|phps|pht|exe|sh|cgi|pl|bat|cmd)$">
+    Require all denied
+</FilesMatch>

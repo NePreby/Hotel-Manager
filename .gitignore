@@ -13,4 +13,10 @@ desktop.ini
 *.log
 tmp/
 temp/
+*.exe
+*.zip
+ngrok*
+Public/uploads/*
+!Public/uploads/.htaccess
+
 

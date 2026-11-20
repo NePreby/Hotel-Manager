@@ -49,7 +49,7 @@ require_once __DIR__ . '/Layout/ClientHeader.php';
 
                 <div class="form-group">
                     <label class="form-label">Email Hoặc Tên Đăng Nhập</label>
-                    <input type="email" name="email" class="form-control" placeholder="admin@aurastay.com hoặc email cá nhân" required>
+                    <input type="email" name="email" class="form-control" placeholder="Nhập địa chỉ email của bạn" required>
                 </div>
 
                 <div class="form-group">
@@ -70,10 +70,7 @@ require_once __DIR__ . '/Layout/ClientHeader.php';
                 </button>
             </form>
 
-            <div style="margin-top: 36px; padding-top: 24px; border-top: 1px dashed var(--border); text-align: center;">
-                <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">Dành cho cán bộ &amp; lễ tân khách sạn:</p>
-                <p style="font-size: 12px; color: #94A3B8;">Tài khoản Admin mặc định: <code>admin@aurastay.com</code> / Mật khẩu: <code>admin123</code></p>
-            </div>
+
         </div>
     </div>
 </div>

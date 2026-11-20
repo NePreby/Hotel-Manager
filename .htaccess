@@ -1,6 +1,32 @@
+# ==============================================================
+# BẢO MẬT HỆ THỐNG HOTEL MANAGER
+# ==============================================================
+
+# 1. Tắt tính năng liệt kê thư mục (Directory Listing)
+Options -Indexes
+
+# 2. Chặn truy cập vào các thư mục hệ thống nội bộ và mã nguồn MVC
 <IfModule mod_rewrite.c>
     RewriteEngine On
+
+    # Chặn thư mục nhạy cảm: .git, database, Core, Model, Views, docs
+    RewriteRule ^(\.git|database|Core|Model|Views|docs) - [F,L,NC]
+
+    # Điều hướng URL thân thiện MVC
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^(.*)$ index.php?url=$1 [QSA,L]
+</IfModule>
+
+# 3. Chặn tải trực tiếp các tệp tin cấu hình, backup, log, database
+<FilesMatch "(^\..*|\.(sql|env|json|lock|md|log|bak|config|ini))$">
+    Require all denied
+</FilesMatch>
+
+# 4. Thiết lập bảo mật HTTP Header bổ sung
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set X-XSS-Protection "1; mode=block"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
 </IfModule>

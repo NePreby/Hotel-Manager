@@ -11,6 +11,20 @@ class Session {
      */
     public static function start(): void {
         if (session_status() === PHP_SESSION_NONE) {
+            $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+                    || (!empty($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https');
+            
+            // Thiết lập Cookie an toàn: Chống đánh cắp qua JS (HttpOnly) & Chống CSRF (SameSite Lax)
+            if (!headers_sent()) {
+                session_set_cookie_params([
+                    'lifetime' => 0,
+                    'path' => '/',
+                    'domain' => '',
+                    'secure' => $isHttps,
+                    'httponly' => true,
+                    'samesite' => 'Lax'
+                ]);
+            }
             session_start();
         }
     }
@@ -73,6 +87,7 @@ class Session {
      */
     public static function loginUser(array $user): void {
         self::start();
+        session_regenerate_id(true); // Tái sinh ID phiên ngăn ngừa Session Fixation
         // Không lưu password hash vào Session
         unset($user['password_hash']);
         $_SESSION['auth_user'] = $user;
@@ -84,6 +99,7 @@ class Session {
     public static function logout(): void {
         self::start();
         unset($_SESSION['auth_user']);
+        session_regenerate_id(true);
     }
 
     /**
