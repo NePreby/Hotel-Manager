@@ -356,6 +356,7 @@ $baseUrl = Config::getBaseUrl();
                                         <button type="button" 
                                                 class="btn-action-sm btn-action-edit btn-edit-room"
                                                 data-id="<?= $rm['id'] ?>"
+                                                data-code="<?= htmlspecialchars($rm['room_code'] ?? '') ?>"
                                                 data-name="<?= htmlspecialchars($rm['name'] ?? '') ?>"
                                                 data-number="<?= htmlspecialchars($rm['room_number']) ?>"
                                                 data-type-id="<?= $rm['room_type_id'] ?>"
