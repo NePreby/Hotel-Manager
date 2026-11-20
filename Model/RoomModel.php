@@ -100,4 +100,71 @@ class RoomModel {
         DB::execute($sql, $data);
         return (int)DB::lastInsertId();
     }
+/**
+     * Lấy chi tiết một phòng vật lý theo ID kèm thông tin loại phòng và khách sạn
+     */
+    public function getById(int $id): ?array {
+        $sql = "SELECT r.*, rt.name AS room_type_name, rt.hotel_id, h.name AS hotel_name 
+                FROM rooms r
+                INNER JOIN room_types rt ON r.room_type_id = rt.id
+                INNER JOIN hotels h ON rt.hotel_id = h.id
+                WHERE r.id = :id";
+        $row = DB::fetchOne($sql, [':id' => $id]);
+        return $row ?: null;
+    }
+
+    /**
+     * Kiểm tra số phòng đã tồn tại trong hệ thống chưa (tránh trùng số phòng)
+     */
+    public function isRoomNumberExists(string $roomNumber, int $excludeId = 0): bool {
+        $sql = "SELECT COUNT(*) AS cnt FROM rooms WHERE room_number = :room_number AND id != :exclude_id";
+        $row = DB::fetchOne($sql, [
+            ':room_number' => $roomNumber,
+            ':exclude_id'  => $excludeId
+        ]);
+        return ((int)($row['cnt'] ?? 0)) > 0;
+    }
+
+    /**
+     * Cập nhật thông tin phòng vật lý (số phòng, loại phòng, tầng, trạng thái, ghi chú)
+     */
+    public function update(int $id, array $data): bool {
+        $sql = "UPDATE rooms 
+                SET room_type_id = :room_type_id,
+                    room_number = :room_number,
+                    floor = :floor,
+                    status = :status,
+                    notes = :notes
+                WHERE id = :id";
+        $params = [
+            ':id'           => $id,
+            ':room_type_id' => (int)$data['room_type_id'],
+            ':room_number'  => $data['room_number'],
+            ':floor'        => (int)$data['floor'],
+            ':status'       => $data['status'],
+            ':notes'        => $data['notes'] ?? ''
+        ];
+        return DB::execute($sql, $params) > 0;
+    }
+
+    /**
+     * Xóa phòng vật lý khỏi cơ sở dữ liệu
+     */
+    public function delete(int $id): bool {
+        $sql = "DELETE FROM rooms WHERE id = :id";
+        return DB::execute($sql, [':id' => $id]) > 0;
+    }
+
+    /**
+     * Kiểm tra xem phòng có đang gắn với đơn đặt phòng nào đang hoạt động (không tính cancelled)
+     */
+    public function hasActiveBookings(int $roomId): bool {
+        $sql = "SELECT COUNT(*) AS cnt 
+                FROM booking_details bd
+                INNER JOIN bookings b ON bd.booking_id = b.id
+                WHERE bd.room_id = :room_id 
+                  AND b.booking_status NOT IN ('cancelled')";
+        $row = DB::fetchOne($sql, [':room_id' => $roomId]);
+        return ((int)($row['cnt'] ?? 0)) > 0;
+    }
 }

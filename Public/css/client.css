@@ -1,10 +1,10 @@
 /* ==============================================================
    HOTEL MANAGER LUXURY DESIGN SYSTEM - CLIENT STYLESHEET
    Màu sắc chủ đạo: Obsidian Navy (#0F172A), Champagne Gold (#C5A059), Pearl White (#F8FAFC)
-   Typography: Plus Jakarta Sans & Be Vietnam Pro (Hiện đại, sắc nét, chuẩn tiếng Việt)
+   Typography: Be Vietnam Pro (Chuẩn quốc tế hỗ trợ 100% tiếng Việt có dấu, không lỗi font) & Plus Jakarta Sans
 ============================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600;1,700&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap');
 
 :root {
   --primary: #0F172A;
@@ -31,9 +31,9 @@
   --shadow-md: 0 8px 24px -4px rgba(15, 23, 42, 0.08);
   --shadow-lg: 0 20px 40px -8px rgba(15, 23, 42, 0.12);
   --shadow-gold: 0 8px 24px -2px rgba(197, 160, 89, 0.25);
-  --font-heading: 'Plus Jakarta Sans', 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
-  --font-sans: 'Plus Jakarta Sans', 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
-  --font-serif: 'Plus Jakarta Sans', 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  --font-heading: 'Be Vietnam Pro', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-sans: 'Be Vietnam Pro', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-serif: 'Be Vietnam Pro', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
 * {
