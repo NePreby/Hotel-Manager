@@ -24,14 +24,8 @@ class AdminRoom extends Controller {
         $roomTypeModel = new RoomTypeModel();
         $hotelModel = new HotelModel();
 
-        // 1. Lấy đúng 2 hạng phòng của Hotel Manager: VIP & Standard
+        // 1. Lấy danh sách hạng phòng của Hotel Manager: VIP & Standard
         $roomTypes = $roomTypeModel->getAllWithFilter();
-
-        // Lấy album ảnh của từng hạng phòng phục vụ modal gallery
-        $imagesByRoomType = [];
-        foreach ($roomTypes as $rt) {
-            $imagesByRoomType[$rt['id']] = $roomTypeModel->getImages($rt['id']);
-        }
 
         // 2. Lấy toàn bộ danh sách phòng vật lý
         $rooms = $roomModel->getAllWithDetails();
@@ -39,12 +33,11 @@ class AdminRoom extends Controller {
         $hotel = $hotelModel->getHotelManager();
 
         $this->view('AdminRoomView', [
-            'pageTitle'        => 'Quản lý Phòng (VIP & Standard) | Hotel Manager Admin',
-            'roomTypes'        => $roomTypes,
-            'imagesByRoomType' => $imagesByRoomType,
-            'rooms'            => $rooms,
-            'floors'           => $floors,
-            'hotel'            => $hotel
+            'pageTitle' => 'Quản lý Buồng Phòng | Hotel Manager Admin',
+            'roomTypes' => $roomTypes,
+            'rooms'     => $rooms,
+            'floors'    => $floors,
+            'hotel'     => $hotel
         ]);
     }
 
