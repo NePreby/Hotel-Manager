@@ -8,14 +8,14 @@ require_once __DIR__ . '/Layout/ClientHeader.php';
 <div class="container" style="margin-top: 40px; margin-bottom: 70px;">
     <div style="margin-bottom: 32px;">
         <span class="section-subtitle">Bộ Sưu Tập Nghỉ Dưỡng Thượng Lưu</span>
-        <h1 class="section-title">Danh Sách Buồng Phòng &amp; Biệt Thự Hotel Manager</h1>
+        <h1 class="section-title">Danh Sách Hạng Phòng Khách Sạn Hotel Manager</h1>
         <p style="color: var(--text-muted); font-size: 15px; margin-top: 6px;">
-            Đang hiển thị <strong><?= count($rooms) ?></strong> không gian nghỉ dưỡng độc bản tại khách sạn <?= htmlspecialchars($hotel['name'] ?? 'Hotel Manager') ?>.
+            Khách sạn <?= htmlspecialchars($hotel['name'] ?? 'Hotel Manager') ?> cung cấp 2 hạng phòng chuẩn mực 5 sao: <strong>VIP</strong> thượng lưu và <strong>Standard</strong> tiện nghi.
         </p>
     </div>
 
     <div class="room-list-layout">
-        <!-- BỘ LỌC BÊN TRÁI CHO HOTEL MANAGER -->
+        <!-- BỘ LỌC BÊN TRÁI -->
         <aside class="filter-sidebar-card">
             <h3 style="font-size: 18px; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border);">
                 Bộ Lọc Hạng Phòng
@@ -23,29 +23,11 @@ require_once __DIR__ . '/Layout/ClientHeader.php';
 
             <form action="<?= $baseUrl ?>room" method="GET" style="display: flex; flex-direction: column; gap: 18px;">
                 <div class="form-group" style="margin-bottom: 0;">
-                    <label class="form-label">Từ Khóa / Tên Hạng Phòng</label>
-                    <input type="text" name="keyword" class="form-control" placeholder="Villa, Suite, Deluxe..." value="<?= htmlspecialchars($filters['keyword'] ?? '') ?>">
-                </div>
-
-                <div class="form-group" style="margin-bottom: 0;">
-                    <label class="form-label">Hướng Nhìn (View)</label>
-                    <select name="view_direction" class="form-control">
-                        <option value="">Tất cả các hướng nhìn</option>
-                        <option value="Ocean View" <?= (($filters['view_direction'] ?? '') == 'Ocean View') ? 'selected' : '' ?>>Hướng Biển (Ocean View)</option>
-                        <option value="Beachfront" <?= (($filters['view_direction'] ?? '') == 'Beachfront') ? 'selected' : '' ?>>Sát Bờ Biển (Beachfront)</option>
-                        <option value="Garden View" <?= (($filters['view_direction'] ?? '') == 'Garden View') ? 'selected' : '' ?>>Hướng Vườn (Garden View)</option>
-                        <option value="City View" <?= (($filters['view_direction'] ?? '') == 'City View') ? 'selected' : '' ?>>Hướng Thành Phố (City View)</option>
-                        <option value="Pool View" <?= (($filters['view_direction'] ?? '') == 'Pool View') ? 'selected' : '' ?>>Hướng Hồ Bơi (Pool View)</option>
-                    </select>
-                </div>
-
-                <div class="form-group" style="margin-bottom: 0;">
-                    <label class="form-label">Loại Giường</label>
-                    <select name="bed_type" class="form-control">
-                        <option value="">Tất cả các loại giường</option>
-                        <option value="King" <?= (strpos(($filters['bed_type'] ?? ''), 'King') !== false) ? 'selected' : '' ?>>Giường King Bed (Cỡ lớn)</option>
-                        <option value="Twin" <?= (strpos(($filters['bed_type'] ?? ''), 'Twin') !== false) ? 'selected' : '' ?>>2 Giường đơn (Twin Beds)</option>
-                        <option value="Queen" <?= (strpos(($filters['bed_type'] ?? ''), 'Queen') !== false) ? 'selected' : '' ?>>Giường Queen Bed</option>
+                    <label class="form-label">Chọn Hạng Phòng</label>
+                    <select name="keyword" class="form-control">
+                        <option value="">Cả 2 Hạng Phòng</option>
+                        <option value="VIP" <?= (($filters['keyword'] ?? '') == 'VIP') ? 'selected' : '' ?>>Hạng Phòng VIP</option>
+                        <option value="Standard" <?= (($filters['keyword'] ?? '') == 'Standard') ? 'selected' : '' ?>>Hạng Phòng Standard</option>
                     </select>
                 </div>
 
@@ -64,22 +46,12 @@ require_once __DIR__ . '/Layout/ClientHeader.php';
                 </div>
 
                 <div class="form-group" style="margin-bottom: 0;">
-                    <label class="form-label">Mức Giá Tối Đa / Đêm</label>
-                    <select name="max_price" class="form-control">
-                        <option value="">Không giới hạn mức giá</option>
-                        <option value="3500000" <?= (($filters['max_price'] ?? '') == '3500000') ? 'selected' : '' ?>>Dưới 3.500.000 ₫</option>
-                        <option value="6000000" <?= (($filters['max_price'] ?? '') == '6000000') ? 'selected' : '' ?>>Dưới 6.000.000 ₫</option>
-                        <option value="10000000" <?= (($filters['max_price'] ?? '') == '10000000') ? 'selected' : '' ?>>Dưới 10.000.000 ₫</option>
-                    </select>
-                </div>
-
-                <div class="form-group" style="margin-bottom: 0;">
-                    <label class="form-label">Số Khách Tối Thiểu</label>
+                    <label class="form-label">Số Khách</label>
                     <select name="guests" class="form-control">
-                        <option value="">Mọi sức chứa</option>
+                        <option value="">Mọi số lượng khách</option>
                         <option value="1" <?= (($filters['guests'] ?? '') == '1') ? 'selected' : '' ?>>1 khách</option>
                         <option value="2" <?= (($filters['guests'] ?? '') == '2') ? 'selected' : '' ?>>2 khách</option>
-                        <option value="4" <?= (($filters['guests'] ?? '') == '4') ? 'selected' : '' ?>>4 khách trở lên (Villa)</option>
+                        <option value="3" <?= (($filters['guests'] ?? '') == '3') ? 'selected' : '' ?>>3 khách</option>
                     </select>
                 </div>
 
@@ -94,10 +66,7 @@ require_once __DIR__ . '/Layout/ClientHeader.php';
             <div class="room-list-topbar">
                 <div>
                     <span style="font-size: 14px; color: var(--text-muted); font-weight: 500;">
-                        Tìm thấy <strong style="color: var(--primary);"><?= count($rooms) ?></strong> hạng phòng phù hợp
-                        <?php if (!empty($filters['keyword'])): ?>
-                            từ khóa <span class="badge badge-gold" style="text-transform: none; font-size: 12px; margin-left: 4px;"><?= htmlspecialchars($filters['keyword']) ?></span>
-                        <?php endif; ?>
+                        Hiển thị <strong style="color: var(--primary);"><?= count($rooms) ?></strong> hạng phòng của khách sạn Hotel Manager
                     </span>
                 </div>
 
@@ -115,30 +84,36 @@ require_once __DIR__ . '/Layout/ClientHeader.php';
 
             <?php if (empty($rooms)): ?>
                 <div style="background: #FFFFFF; padding: 60px; text-align: center; border-radius: var(--radius-lg); border: 1px solid var(--border);">
-                    <svg width="48" height="48" fill="none" stroke="var(--text-muted)" viewBox="0 0 24 24" style="margin-bottom: 16px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
                     <h3 style="font-size: 20px; margin-bottom: 8px;">Không tìm thấy hạng phòng phù hợp</h3>
-                    <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 24px;">Vui lòng thử nới lỏng các tiêu chí tìm kiếm hoặc xóa bộ lọc để khám phá các hạng phòng khác.</p>
+                    <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 24px;">Vui lòng xóa bộ lọc để khám phá các hạng phòng của Hotel Manager.</p>
                     <a href="<?= $baseUrl ?>room" class="btn btn-gold">Xem Tất Cả Hạng Phòng</a>
                 </div>
             <?php else: ?>
                 <div class="room-grid" id="roomContainer">
                     <?php foreach ($rooms as $room): ?>
-                        <div class="stay-card">
-                            <div class="stay-card-media">
+                        <?php $isVip = ($room['id'] == 1 || strtoupper($room['name']) === 'VIP'); ?>
+                        <div class="stay-card" style="box-shadow: var(--shadow-sm); border-top: 4px solid <?= $isVip ? 'var(--secondary)' : 'var(--primary)' ?>;">
+                            <div class="stay-card-media" style="height: 240px;">
                                 <img src="<?= htmlspecialchars($room['primary_image']) ?>" alt="<?= htmlspecialchars($room['name']) ?>" class="stay-card-img" loading="lazy">
-                                <span class="stay-card-badge"><?= htmlspecialchars($room['view_direction'] ?? 'Ocean View') ?></span>
+                                <span class="stay-card-badge" style="background: <?= $isVip ? 'rgba(197, 160, 89, 0.95)' : 'rgba(15, 23, 42, 0.9)' ?>; color: #FFFFFF; font-weight: 800;">
+                                    <?= $isVip ? '★ HẠNG PHÒNG VIP' : '✦ HẠNG STANDARD' ?>
+                                </span>
                             </div>
 
                             <div class="stay-card-body">
-                                <span class="stay-card-hotel">Hotel Manager</span>
-                                <h3 class="stay-card-title"><?= htmlspecialchars($room['name']) ?></h3>
+                                <span class="stay-card-hotel">Khách Sạn Hotel Manager</span>
+                                <h3 class="stay-card-title">Phòng <?= htmlspecialchars($room['name']) ?></h3>
+
+                                <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                                    <?= htmlspecialchars($room['description']) ?>
+                                </p>
 
                                 <div class="stay-card-specs">
                                     <span><?= htmlspecialchars($room['bed_type']) ?></span>
                                     <span>&bull;</span>
                                     <span><?= htmlspecialchars($room['size_m2']) ?> m²</span>
                                     <span>&bull;</span>
-                                    <span>Tối đa <?= htmlspecialchars($room['capacity_adults']) ?> người lớn</span>
+                                    <span><?= htmlspecialchars($room['view_direction']) ?></span>
                                 </div>
 
                                 <div class="stay-card-footer">
@@ -146,7 +121,9 @@ require_once __DIR__ . '/Layout/ClientHeader.php';
                                         <?= Helper::formatVND($room['base_price']) ?>
                                         <span>/ đêm</span>
                                     </div>
-                                    <a href="<?= $baseUrl ?>room/detail/<?= $room['id'] ?><?= !empty($filters['check_in']) ? '?check_in=' . urlencode($filters['check_in']) . '&check_out=' . urlencode($filters['check_out']) : '' ?>" class="btn btn-outline btn-sm">Xem Chi Tiết</a>
+                                    <a href="<?= $baseUrl ?>room/detail/<?= $room['id'] ?><?= !empty($filters['check_in']) ? '?check_in=' . urlencode($filters['check_in']) . '&check_out=' . urlencode($filters['check_out']) : '' ?>" class="btn <?= $isVip ? 'btn-gold' : 'btn-outline' ?> btn-sm" style="font-weight: 700;">
+                                        Xem Chi Tiết &amp; Đặt Phòng
+                                    </a>
                                 </div>
                             </div>
                         </div>

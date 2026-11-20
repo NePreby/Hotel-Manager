@@ -50,8 +50,8 @@ function renderAmenityIcon(string $code): string {
 <div class="container" style="margin-top: 40px; margin-bottom: 80px;">
     <!-- TIÊU ĐỀ & ĐỊA ĐIỂM -->
     <div class="detail-header-block">
-        <span class="section-subtitle"><?= htmlspecialchars($room['hotel_name']) ?> &bull; <?= htmlspecialchars($room['hotel_city']) ?></span>
-        <h1 style="font-size: 38px; margin-top: 4px; margin-bottom: 6px;"><?= htmlspecialchars($room['name']) ?></h1>
+        <span class="section-subtitle">Khách Sạn <?= htmlspecialchars($room['hotel_name']) ?> &bull; 5 Sao Quốc Tế</span>
+        <h1 style="font-size: 38px; margin-top: 4px; margin-bottom: 6px;">Phòng <?= htmlspecialchars($room['name']) ?></h1>
         <p style="color: var(--text-muted); font-size: 14.5px;">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline-block; vertical-align: -1px; margin-right: 4px;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
             <?= htmlspecialchars($room['hotel_address']) ?>

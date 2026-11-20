@@ -14,7 +14,6 @@ $user = Session::user();
 
     <ul class="sidebar-menu">
         <li class="menu-item"><a href="<?= $baseUrl ?>dashboard">Tổng quan (Dashboard)</a></li>
-        <li class="menu-item"><a href="<?= $baseUrl ?>adminRoomType">Quản lý Hạng phòng &amp; Ảnh</a></li>
         <li class="menu-item"><a href="<?= $baseUrl ?>adminRoom">Quản lý Phòng (Thêm / Sửa / Xóa)</a></li>
         <li class="menu-item"><a href="<?= $baseUrl ?>adminHousekeeping">Quản lý Buồng phòng (Trạng thái)</a></li>
         <li class="menu-item"><a href="<?= $baseUrl ?>adminBooking">Quản lý Đặt phòng</a></li>

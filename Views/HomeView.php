@@ -9,15 +9,19 @@ require_once __DIR__ . '/Layout/ClientHeader.php';
 <section class="hero-section" style="background-image: url('<?= htmlspecialchars($hotel['thumbnail'] ?? 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=1600&auto=format&fit=crop&q=80') ?>');">
     <div class="hero-overlay"></div>
     <div class="hero-content">
-        <span class="hero-subtitle">Khách Sạn &amp; Khu Nghỉ Dưỡng 5 Sao Quốc Tế</span>
+        <span class="hero-subtitle">Khách Sạn 5 Sao Quốc Tế</span>
         <h1 class="hero-title"><?= htmlspecialchars($hotel['name'] ?? 'Hotel Manager') ?></h1>
-        <p class="hero-desc">Đắm mình trong không gian kiến trúc độc bản bên bờ biển tuyệt mỹ, tận hưởng dịch vụ quản gia 24/7 và hệ thống ẩm thực thượng lưu chuẩn quốc tế.</p>
+        <p class="hero-desc">Đắm mình trong không gian nghỉ dưỡng biệt lập hướng biển với 2 hạng phòng chuẩn mực: VIP thượng lưu và Standard thanh lịch, cùng dịch vụ quản gia 24/7.</p>
         
         <!-- SEARCH DOCK CHO HOTEL MANAGER -->
         <form action="<?= $baseUrl ?>room" method="GET" class="search-dock">
             <div class="search-field">
-                <label class="search-label">Hạng Phòng / Từ Khóa</label>
-                <input type="text" name="keyword" placeholder="Villa, Suite, Deluxe..." class="search-input">
+                <label class="search-label">Chọn Hạng Phòng</label>
+                <select name="type_id" class="search-input">
+                    <option value="">Cả 2 Hạng Phòng (VIP &amp; Standard)</option>
+                    <option value="1">Hạng Phòng VIP</option>
+                    <option value="2">Hạng Phòng Standard</option>
+                </select>
             </div>
 
             <div class="search-field">
@@ -35,7 +39,7 @@ require_once __DIR__ . '/Layout/ClientHeader.php';
                 <select name="guests" class="search-input">
                     <option value="2">2 Khách (Tiêu chuẩn)</option>
                     <option value="1">1 Khách</option>
-                    <option value="4">4 Khách (Gia đình / Villa)</option>
+                    <option value="3">3 Khách (Gia đình)</option>
                 </select>
             </div>
 
@@ -46,126 +50,143 @@ require_once __DIR__ . '/Layout/ClientHeader.php';
     </div>
 </section>
 
-<!-- DANH MỤC PHÒNG NỔI BẬT CỦA HOTEL MANAGER -->
+<!-- DANH MỤC 2 HẠNG PHÒNG HOTEL MANAGER: VIP & STANDARD -->
 <section class="container" style="margin-top: 60px;">
-    <div class="section-header">
-        <span class="section-subtitle">Bộ Sưu Tập Biệt Thự &amp; Buồng Phòng</span>
-        <h2 class="section-title">Không Gian Nghỉ Dưỡng Sang Trọng</h2>
+    <div class="section-header" style="text-align: center;">
+        <span class="section-subtitle">Bộ Sưu Tập Nghỉ Dưỡng Chuẩn 5 Sao</span>
+        <h2 class="section-title">2 Hạng Phòng Khách Sạn Hotel Manager</h2>
+        <p style="color: var(--text-muted); font-size: 15px; max-width: 650px; margin: 10px auto 0;">
+            Lựa chọn không gian nghỉ dưỡng hoàn hảo giữa Hạng VIP xa hoa view biển trực diện và Hạng Standard tiện nghi, ấm cúng.
+        </p>
     </div>
 
-    <div class="room-grid">
-        <?php foreach ($featuredRooms as $room): ?>
-            <div class="stay-card">
-                <div class="stay-card-media">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 32px; max-width: 1080px; margin: 0 auto;">
+        <?php foreach ($allRoomTypes as $room): ?>
+            <?php $isVip = ($room['id'] == 1 || strtoupper($room['name']) === 'VIP'); ?>
+            <div class="stay-card" style="box-shadow: var(--shadow-md); border-top: 5px solid <?= $isVip ? 'var(--secondary)' : 'var(--primary)' ?>;">
+                <div class="stay-card-media" style="height: 260px;">
                     <img src="<?= htmlspecialchars($room['primary_image']) ?>" alt="<?= htmlspecialchars($room['name']) ?>" class="stay-card-img" loading="lazy">
-                    <span class="stay-card-badge"><?= htmlspecialchars($room['view_direction'] ?? 'Ocean View') ?></span>
+                    <span class="stay-card-badge" style="background: <?= $isVip ? 'rgba(197, 160, 89, 0.95)' : 'rgba(15, 23, 42, 0.9)' ?>; color: #FFFFFF; font-weight: 800;">
+                        <?= $isVip ? '★ HẠNG PHÒNG VIP' : '✦ HẠNG STANDARD' ?>
+                    </span>
                 </div>
-                <div class="stay-card-body">
-                    <span class="stay-card-hotel">Hotel Manager</span>
-                    <h3 class="stay-card-title"><?= htmlspecialchars($room['name']) ?></h3>
-                    <div class="stay-card-specs">
-                        <span><?= htmlspecialchars($room['bed_type']) ?></span>
+                <div class="stay-card-body" style="padding: 24px;">
+                    <span class="stay-card-hotel">Khách Sạn Hotel Manager</span>
+                    <h3 class="stay-card-title" style="font-size: 24px; margin-bottom: 8px;">Phòng <?= htmlspecialchars($room['name']) ?></h3>
+                    
+                    <p style="font-size: 13.5px; color: var(--text-muted); line-height: 1.6; margin-bottom: 16px;">
+                        <?= htmlspecialchars($room['description']) ?>
+                    </p>
+
+                    <div class="stay-card-specs" style="margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border);">
+                        <span><strong>Giường:</strong> <?= htmlspecialchars($room['bed_type']) ?></span>
                         <span>&bull;</span>
-                        <span><?= htmlspecialchars($room['size_m2']) ?> m²</span>
+                        <span><strong>Diện tích:</strong> <?= htmlspecialchars($room['size_m2']) ?> m²</span>
                         <span>&bull;</span>
-                        <span>Tối đa <?= htmlspecialchars($room['capacity_adults']) ?> người lớn</span>
+                        <span><strong>Hướng:</strong> <?= htmlspecialchars($room['view_direction']) ?></span>
                     </div>
+
                     <div class="stay-card-footer">
-                        <div class="stay-card-price">
+                        <div class="stay-card-price" style="font-size: 24px;">
                             <?= Helper::formatVND($room['base_price']) ?>
                             <span>/ đêm</span>
                         </div>
-                        <a href="<?= $baseUrl ?>room/detail/<?= $room['id'] ?>" class="btn btn-outline btn-sm">Xem Chi Tiết</a>
+                        <a href="<?= $baseUrl ?>room/detail/<?= $room['id'] ?>" class="btn <?= $isVip ? 'btn-gold' : 'btn-outline' ?>" style="padding: 10px 22px; font-weight: 700;">
+                            Xem Chi Tiết &amp; Đặt Phòng
+                        </a>
                     </div>
                 </div>
             </div>
         <?php endforeach; ?>
     </div>
-
-    <div style="text-align: center; margin-top: 36px;">
-        <a href="<?= $baseUrl ?>room" class="btn btn-gold" style="padding: 12px 36px; font-weight: 700;">Xem Toàn Bộ <?= count($allRoomTypes ?? []) ?> Hạng Phòng &rarr;</a>
-    </div>
 </section>
 
-<!-- GIỚI THIỆU KHÁCH SẠN HOTEL MANAGER (ABOUT SECTION) -->
-<section id="about" class="container" style="margin-top: 80px;">
+<!-- GIỚI THIỆU KHÁCH SẠN HOTEL MANAGER -->
+<section id="about" class="container" style="margin-top: 90px;">
     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center;">
         <div>
-            <span class="section-subtitle">Khách Sạn &amp; Khu Nghỉ Dưỡng 5 Sao</span>
-            <h2 class="section-title" style="margin-bottom: 20px; font-size: 36px; line-height: 1.25;">Đẳng Cấp Thượng Lưu Mở Lối Cho Những Trải Nghiệm Bất Tận</h2>
+            <span class="section-subtitle">Về Khách Sạn Hotel Manager</span>
+            <h2 class="section-title" style="margin-bottom: 20px; font-size: 34px; line-height: 1.25;">Đẳng Cấp Thượng Lưu Mở Lối Cho Những Trải Nghiệm Bất Tận</h2>
             <p style="color: var(--text-muted); font-size: 15px; line-height: 1.7; margin-bottom: 18px;">
                 <?= htmlspecialchars($hotel['description'] ?? 'Tọa lạc tại vị trí kim cương hướng ra vịnh biển trong xanh, Hotel Manager là tuyệt tác giao thoa giữa kiến trúc nhiệt đới đương đại và nét thanh lịch quý phái.') ?>
             </p>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 24px;">
-                <div style="background: #FFFFFF; padding: 20px; border-radius: 12px; border: 1px solid var(--border);">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px;">
+                <div style="background: #FFFFFF; padding: 18px; border-radius: 12px; border: 1px solid var(--border);">
                     <div class="value-num">5 Sao</div>
                     <div class="value-title">Tiêu Chuẩn Quốc Tế</div>
-                    <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">Dịch vụ quản gia chuyên nghiệp 24/7 đáp ứng mọi mong muốn.</p>
+                    <p style="font-size: 12.5px; color: var(--text-muted); margin-top: 4px;">Quản gia phục vụ 24/7 chu toàn từng khoảnh khắc.</p>
                 </div>
-                <div style="background: #FFFFFF; padding: 20px; border-radius: 12px; border: 1px solid var(--border);">
-                    <div class="value-num">100%</div>
+                <div style="background: #FFFFFF; padding: 18px; border-radius: 12px; border: 1px solid var(--border);">
+                    <div class="value-num">500m</div>
                     <div class="value-title">Bãi Biển Riêng</div>
-                    <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">Bờ cát trắng mịn riêng tư, an ninh tối mật tuyệt đối.</p>
+                    <p style="font-size: 12.5px; color: var(--text-muted); margin-top: 4px;">Bờ cát trắng mịn, an ninh riêng tư tuyệt đối.</p>
                 </div>
+            </div>
+            <div style="margin-top: 24px;">
+                <a href="<?= $baseUrl ?>about" class="btn btn-outline">Tìm Hiểu Thêm Về Chúng Tôi &rarr;</a>
             </div>
         </div>
         <div style="position: relative;">
-            <img src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=1000&auto=format&fit=crop&q=80" alt="Hotel Manager Experience" style="width: 100%; height: 480px; object-fit: cover; border-radius: 18px; box-shadow: var(--shadow-lg);">
-            <div style="position: absolute; bottom: -24px; left: -24px; background: var(--primary); color: #FFFFFF; padding: 24px; border-radius: 14px; box-shadow: var(--shadow-md); max-width: 260px;">
-                <span style="color: var(--secondary); font-size: 13px; font-weight: 700; text-transform: uppercase;">Địa chỉ danh giá</span>
+            <img src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=1000&auto=format&fit=crop&q=80" alt="Hotel Manager Experience" style="width: 100%; height: 460px; object-fit: cover; border-radius: 18px; box-shadow: var(--shadow-lg);">
+            <div style="position: absolute; bottom: -20px; left: -20px; background: var(--primary); color: #FFFFFF; padding: 22px; border-radius: 14px; box-shadow: var(--shadow-md); max-width: 280px;">
+                <span style="color: var(--secondary); font-size: 12px; font-weight: 700; text-transform: uppercase;">Địa chỉ chính thức</span>
                 <p style="font-size: 13.5px; margin-top: 6px; line-height: 1.4;"><?= htmlspecialchars($hotel['address'] ?? 'Võ Nguyên Giáp, Ngũ Hành Sơn, Đà Nẵng') ?></p>
             </div>
         </div>
     </div>
 </section>
 
-<!-- DỊCH VỤ & TIỆN ÍCH 5 SAO (SERVICES SECTION) -->
+<!-- DỊCH VỤ & TIỆN ÍCH 5 SAO -->
 <section id="services" class="container" style="margin-top: 100px; margin-bottom: 80px;">
     <div class="section-header" style="text-align: center;">
-        <span class="section-subtitle">Đặc Quyền Nghỉ Dưỡng Vượt Trội</span>
-        <h2 class="section-title">Tiện Nghi &amp; Trải Nghiệm Độc Quyền</h2>
+        <span class="section-subtitle">Dịch Vụ Nghỉ Dưỡng Vượt Trội</span>
+        <h2 class="section-title">Tiện Nghi Độc Quyền Tại Hotel Manager</h2>
     </div>
 
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px;">
-        <div class="stay-card" style="box-shadow: var(--shadow-sm);">
-            <div class="stay-card-media" style="height: 200px;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px;">
+        <div class="stay-card">
+            <div class="stay-card-media" style="height: 190px;">
                 <img src="https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?w=600&auto=format&fit=crop&q=80" alt="Infinity Pool" class="stay-card-img">
             </div>
             <div class="stay-card-body" style="padding: 20px;">
-                <h3 style="font-size: 18px; font-weight: 700; color: var(--primary); margin-bottom: 8px;">Hồ Bơi Vô Cực Hướng Biển</h3>
-                <p style="font-size: 13.5px; color: var(--text-muted); line-height: 1.5;">Hồ bơi tràn bờ nước mặn công nghệ điện phân muối khoáng, view trực diện hoàng hôn lãng mạn.</p>
+                <h3 style="font-size: 18px; font-weight: 700; color: var(--primary); margin-bottom: 6px;">Hồ Bơi Vô Cực Nước Mặn</h3>
+                <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5;">Hồ bơi tràn bờ công nghệ điện phân muối khoáng, view trực diện hoàng hôn.</p>
             </div>
         </div>
 
-        <div class="stay-card" style="box-shadow: var(--shadow-sm);">
-            <div class="stay-card-media" style="height: 200px;">
+        <div class="stay-card">
+            <div class="stay-card-media" style="height: 190px;">
                 <img src="https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=600&auto=format&fit=crop&q=80" alt="Lotus Spa" class="stay-card-img">
             </div>
             <div class="stay-card-body" style="padding: 20px;">
-                <h3 style="font-size: 18px; font-weight: 700; color: var(--primary); margin-bottom: 8px;">Lotus Spa &amp; Wellness</h3>
-                <p style="font-size: 13.5px; color: var(--text-muted); line-height: 1.5;">Thư giãn tái tạo năng lượng với các bài trị liệu truyền thống và tinh dầu thảo mộc hữu cơ cao cấp.</p>
+                <h3 style="font-size: 18px; font-weight: 700; color: var(--primary); margin-bottom: 6px;">Lotus Holistic Spa</h3>
+                <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5;">Liệu trình thảo mộc xông hơi đá muối Himalaya giải tỏa căng thẳng.</p>
             </div>
         </div>
 
-        <div class="stay-card" style="box-shadow: var(--shadow-sm);">
-            <div class="stay-card-media" style="height: 200px;">
+        <div class="stay-card">
+            <div class="stay-card-media" style="height: 190px;">
                 <img src="https://images.unsplash.com/photo-1550966871-3ed3cdb5ed0c?w=600&auto=format&fit=crop&q=80" alt="Fine Dining" class="stay-card-img">
             </div>
             <div class="stay-card-body" style="padding: 20px;">
-                <h3 style="font-size: 18px; font-weight: 700; color: var(--primary); margin-bottom: 8px;">Ẩm Thực Thượng Hạng</h3>
-                <p style="font-size: 13.5px; color: var(--text-muted); line-height: 1.5;">Hương vị hải sản tươi sống đánh bắt trong ngày cùng menu thực đơn phong vị Á-Âu chuẩn Michelin.</p>
+                <h3 style="font-size: 18px; font-weight: 700; color: var(--primary); margin-bottom: 6px;">Ẩm Thực The Ocean Pavilion</h3>
+                <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5;">Hải sản tươi sống cao cấp và thực đơn phong vị Á-Âu chuẩn quốc tế.</p>
             </div>
         </div>
 
-        <div class="stay-card" style="box-shadow: var(--shadow-sm);">
-            <div class="stay-card-media" style="height: 200px;">
-                <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&auto=format&fit=crop&q=80" alt="Sky Bar Lounge" class="stay-card-img">
+        <div class="stay-card">
+            <div class="stay-card-media" style="height: 190px;">
+                <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&auto=format&fit=crop&q=80" alt="Horizon Sky Lounge" class="stay-card-img">
             </div>
             <div class="stay-card-body" style="padding: 20px;">
-                <h3 style="font-size: 18px; font-weight: 700; color: var(--primary); margin-bottom: 8px;">Horizon Sky Lounge</h3>
-                <p style="font-size: 13.5px; color: var(--text-muted); line-height: 1.5;">Thưởng thức cocktail đặc chế cùng âm nhạc acoustic êm dịu trên tầng cao lộng gió biển.</p>
+                <h3 style="font-size: 18px; font-weight: 700; color: var(--primary); margin-bottom: 6px;">Horizon Sky Lounge</h3>
+                <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5;">Cocktail đặc chế độc quyền cùng âm nhạc Jazz acoustic trên tầng cao.</p>
             </div>
         </div>
+    </div>
+
+    <div style="text-align: center; margin-top: 32px;">
+        <a href="<?= $baseUrl ?>service" class="btn btn-outline" style="padding: 10px 28px;">Xem Toàn Bộ Dịch Vụ &amp; Tiện Ích &rarr;</a>
     </div>
 </section>
 

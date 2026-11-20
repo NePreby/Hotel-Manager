@@ -8,12 +8,102 @@ $baseUrl = Config::getBaseUrl();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= htmlspecialchars($pageTitle ?? 'Quản lý Phòng (Thêm / Sửa / Xóa) | Hotel Manager Admin') ?></title>
+    <title><?= htmlspecialchars($pageTitle ?? 'Quản lý Phòng (VIP & Standard) | Hotel Manager Admin') ?></title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?= $baseUrl ?>Public/css/admin.css">
     <style>
+        .tier-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+        .tier-card {
+            background: #FFFFFF;
+            border-radius: 14px;
+            border: 1px solid var(--admin-border);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .tier-card:hover {
+            box-shadow: var(--shadow-md);
+        }
+        .tier-card.tier-vip {
+            border-top: 5px solid #F59E0B;
+        }
+        .tier-card.tier-standard {
+            border-top: 5px solid #0F172A;
+        }
+        .tier-card-header {
+            padding: 18px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #F8FAFC;
+            border-bottom: 1px solid var(--admin-border);
+        }
+        .badge-vip {
+            background: #FEF3C7;
+            color: #92400E;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            letter-spacing: 0.05em;
+            border: 1px solid #FDE68A;
+        }
+        .badge-standard {
+            background: #E2E8F0;
+            color: #1E293B;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            letter-spacing: 0.05em;
+        }
+        .tier-card-body {
+            padding: 20px 24px;
+            display: flex;
+            gap: 18px;
+            flex-grow: 1;
+        }
+        .tier-img {
+            width: 120px;
+            height: 90px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid var(--admin-border);
+            flex-shrink: 0;
+        }
+        .tier-info {
+            flex-grow: 1;
+        }
+        .tier-price {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--admin-gold);
+            margin-bottom: 6px;
+        }
+        .tier-specs {
+            font-size: 13px;
+            color: var(--admin-text-muted);
+            line-height: 1.5;
+        }
+        .tier-card-footer {
+            padding: 14px 24px;
+            background: #F8FAFC;
+            border-top: 1px solid var(--admin-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* MODAL STYLES */
         .modal-overlay {
             position: fixed;
             top: 0; left: 0; right: 0; bottom: 0;
@@ -29,11 +119,14 @@ $baseUrl = Config::getBaseUrl();
         .modal-box {
             background: #FFFFFF;
             width: 100%;
-            max-width: 580px;
+            max-width: 600px;
             border-radius: 14px;
             box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
             overflow: hidden;
             animation: modalFadeIn 0.25s ease-out;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
         }
         @keyframes modalFadeIn {
             from { opacity: 0; transform: translateY(-16px) scale(0.98); }
@@ -50,7 +143,7 @@ $baseUrl = Config::getBaseUrl();
         .modal-title { font-size: 17px; font-weight: 700; color: var(--admin-navy); }
         .modal-close-btn { background: none; border: none; font-size: 22px; color: var(--admin-text-muted); cursor: pointer; padding: 4px; }
         .modal-close-btn:hover { color: var(--admin-danger); }
-        .modal-body { padding: 24px; }
+        .modal-body { padding: 24px; overflow-y: auto; }
         .modal-footer {
             padding: 16px 24px;
             background: #F8FAFC;
@@ -74,9 +167,37 @@ $baseUrl = Config::getBaseUrl();
             cursor: pointer; border: none; display: inline-flex; align-items: center; gap: 4px; font-family: inherit;
         }
         .btn-action-edit { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
-        .btn-action-edit:hover { background: #FDE68A; }
+        .btn-action-gallery { background: #E0E7FF; color: #3730A3; border: 1px solid #C7D2FE; }
         .btn-action-delete { background: #FEE2E2; color: #991B1B; border: 1px solid #FECACA; }
-        .btn-action-delete:hover { background: #FECACA; }
+
+        /* GALLERY THUMBNAIL GRID */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 12px;
+            margin-top: 16px;
+        }
+        .gallery-item {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 2px solid var(--admin-border);
+            aspect-ratio: 4/3;
+            background: #F1F5F9;
+        }
+        .gallery-item.is-primary {
+            border-color: var(--admin-gold);
+            box-shadow: 0 0 0 2px var(--admin-gold);
+        }
+        .gallery-img { width: 100%; height: 100%; object-fit: cover; }
+        .gallery-actions {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            background: rgba(15, 23, 42, 0.85);
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 6px;
+        }
     </style>
 </head>
 <body>
@@ -101,12 +222,12 @@ $baseUrl = Config::getBaseUrl();
                 </div>
             <?php endif; ?>
 
-            <!-- HEADER & LINK CHUYỂN NHANH SANG QUẢN LÝ BUỒNG PHÒNG -->
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 14px;">
+            <!-- HEADER TIÊU ĐỀ -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 14px;">
                 <div>
-                    <h2 style="font-size: 24px; font-weight: 800; color: var(--admin-navy);">Quản Lý Phòng (Thêm / Sửa / Xóa)</h2>
+                    <h2 style="font-size: 24px; font-weight: 800; color: var(--admin-navy);">Quản Lý Phòng - Khách Sạn Hotel Manager</h2>
                     <p style="font-size: 13.5px; color: var(--admin-text-muted); margin-top: 4px;">
-                        Quản lý danh mục phòng vật lý của <?= htmlspecialchars($hotel['name'] ?? 'Hotel Manager') ?>.
+                        Quản lý 2 hạng phòng chuẩn mực (VIP &amp; Standard), cấu hình giá, thư viện ảnh và danh mục buồng phòng vật lý.
                     </p>
                 </div>
 
@@ -116,12 +237,92 @@ $baseUrl = Config::getBaseUrl();
                 </a>
             </div>
 
-            <!-- THÊM PHÒNG MỚI (FORM) -->
+            <!-- PHẦN 1: 2 HẠNG PHÒNG HOTEL MANAGER (VIP & STANDARD) -->
+            <div style="margin-bottom: 12px;">
+                <h3 style="font-size: 17px; font-weight: 700; color: var(--admin-navy); margin-bottom: 14px;">
+                    1. Cấu Hình 2 Hạng Phòng Khách Sạn Hotel Manager
+                </h3>
+            </div>
+
+            <div class="tier-cards-grid">
+                <?php foreach ($roomTypes as $rt): ?>
+                    <?php 
+                        $isVip = ($rt['id'] == 1 || strtoupper($rt['name']) === 'VIP');
+                        $cardClass = $isVip ? 'tier-vip' : 'tier-standard';
+                        $badgeClass = $isVip ? 'badge-vip' : 'badge-standard';
+                        $roomsOfThisType = array_filter($rooms, fn($r) => $r['room_type_id'] == $rt['id']);
+                        $roomCount = count($roomsOfThisType);
+                        $imagesCount = count($imagesByRoomType[$rt['id']] ?? []);
+                    ?>
+                    <div class="tier-card <?= $cardClass ?>">
+                        <div class="tier-card-header">
+                            <div>
+                                <span class="<?= $badgeClass ?>"><?= $isVip ? '★ HẠNG SANG TRỌNG VIP' : '✦ HẠNG TIÊU CHUẨN STANDARD' ?></span>
+                                <h3 style="font-size: 20px; font-weight: 800; color: var(--admin-navy); margin-top: 6px;">
+                                    Phòng <?= htmlspecialchars($rt['name']) ?>
+                                </h3>
+                            </div>
+                            <span style="font-size: 12px; font-weight: 700; background: #FFFFFF; padding: 4px 10px; border-radius: 20px; border: 1px solid var(--admin-border);">
+                                <?= $roomCount ?> buồng phòng
+                            </span>
+                        </div>
+
+                        <div class="tier-card-body">
+                            <img src="<?= htmlspecialchars($rt['primary_image']) ?>" alt="<?= htmlspecialchars($rt['name']) ?>" class="tier-img">
+                            <div class="tier-info">
+                                <div class="tier-price"><?= Helper::formatVND($rt['base_price']) ?> <span style="font-size: 12px; font-weight: 500; color: var(--admin-text-muted);">/ đêm</span></div>
+                                <div class="tier-specs">
+                                    <div><strong>Giường:</strong> <?= htmlspecialchars($rt['bed_type']) ?></div>
+                                    <div><strong>Diện tích:</strong> <?= $rt['size_m2'] ?> m² &bull; <strong>Hướng:</strong> <?= htmlspecialchars($rt['view_direction']) ?></div>
+                                    <div><strong>Sức chứa:</strong> Tối đa <?= $rt['capacity_adults'] ?> người lớn, <?= $rt['capacity_children'] ?> trẻ em</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tier-card-footer">
+                            <button type="button" 
+                                    class="btn-action-sm btn-action-gallery btn-manage-gallery"
+                                    data-id="<?= $rt['id'] ?>"
+                                    data-name="<?= htmlspecialchars($rt['name']) ?>">
+                                <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                Album Ảnh (<?= $imagesCount ?>)
+                            </button>
+
+                            <button type="button" 
+                                    class="btn-action-sm btn-action-edit btn-edit-tier"
+                                    data-id="<?= $rt['id'] ?>"
+                                    data-name="<?= htmlspecialchars($rt['name']) ?>"
+                                    data-price="<?= $rt['base_price'] ?>"
+                                    data-size="<?= $rt['size_m2'] ?>"
+                                    data-bed="<?= htmlspecialchars($rt['bed_type']) ?>"
+                                    data-adults="<?= $rt['capacity_adults'] ?>"
+                                    data-children="<?= $rt['capacity_children'] ?>"
+                                    data-view="<?= htmlspecialchars($rt['view_direction']) ?>"
+                                    data-desc="<?= htmlspecialchars($rt['description'] ?? '') ?>"
+                                    data-image="<?= htmlspecialchars($rt['primary_image']) ?>">
+                                <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+                                Sửa Thông Số Hạng Phòng
+                            </button>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+
+            <!-- PHẦN 2: QUẢN LÝ BUỒNG PHÒNG VẬT LÝ -->
+            <div style="margin-top: 36px; margin-bottom: 12px;">
+                <h3 style="font-size: 17px; font-weight: 700; color: var(--admin-navy);">
+                    2. Danh Mục Buồng Phòng Vật Lý (Thêm / Sửa / Xóa)
+                </h3>
+            </div>
+
+            <!-- FORM THÊM PHÒNG MỚI -->
             <div class="card" style="margin-bottom: 24px;">
                 <div class="card-header">
                     <div>
-                        <h3 class="card-title">+ Thêm Phòng Vật Lý Mới Vào Khách Sạn</h3>
-                        <p style="font-size: 13px; color: var(--admin-text-muted); margin-top: 4px;">Khởi tạo số buồng phòng, gắn với hạng phòng và chọn tầng.</p>
+                        <h4 class="card-title">+ Thêm Buồng Phòng Mới Vào Hotel Manager</h4>
+                        <p style="font-size: 13px; color: var(--admin-text-muted); margin-top: 2px;">
+                            Khởi tạo số phòng, chọn hạng phòng (VIP hoặc Standard) và phân bổ tầng.
+                        </p>
                     </div>
                 </div>
                 <form action="<?= $baseUrl ?>adminRoom/store" method="POST" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)) auto; gap: 16px; align-items: flex-end;">
@@ -130,14 +331,14 @@ $baseUrl = Config::getBaseUrl();
                         <select name="room_type_id" required class="form-control-admin">
                             <option value="">-- Chọn Hạng Phòng --</option>
                             <?php foreach ($roomTypes as $rt): ?>
-                                <option value="<?= $rt['id'] ?>"><?= htmlspecialchars($rt['name']) ?> (<?= Helper::formatVND($rt['base_price']) ?>)</option>
+                                <option value="<?= $rt['id'] ?>"><?= htmlspecialchars($rt['name']) ?> (<?= Helper::formatVND($rt['base_price']) ?>/đêm)</option>
                             <?php endforeach; ?>
                         </select>
                     </div>
 
                     <div>
                         <label class="form-label-admin">Số Phòng (Mã Buồng) *</label>
-                        <input type="text" name="room_number" required placeholder="Ví dụ: P.205, Villa-01" class="form-control-admin">
+                        <input type="text" name="room_number" required placeholder="Ví dụ: P.106, VIP-405" class="form-control-admin">
                     </div>
 
                     <div>
@@ -156,23 +357,22 @@ $baseUrl = Config::getBaseUrl();
 
                     <div>
                         <label class="form-label-admin">Ghi Chú</label>
-                        <input type="text" name="notes" placeholder="Hướng biển, gần thang máy..." class="form-control-admin">
+                        <input type="text" name="notes" placeholder="Góc yên tĩnh, view biển..." class="form-control-admin">
                     </div>
 
                     <button type="submit" class="btn-admin btn-admin-primary" style="height: 42px; padding: 0 24px; white-space: nowrap;">+ Thêm Phòng</button>
                 </form>
             </div>
 
-            <!-- BỘ LỌC VÀ TÌM KIẾM PHÒNG -->
+            <!-- BỘ LỌC VÀ BẢNG DANH SÁCH -->
             <div class="card" style="margin-bottom: 20px; padding: 16px 20px;">
                 <div style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap; justify-content: space-between;">
                     <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
-                        <span style="font-size: 13px; font-weight: 700; color: var(--admin-navy);">Lọc theo hạng phòng:</span>
-                        <select id="admin_roomtype_filter" class="form-control-admin" style="width: auto; min-width: 240px; padding: 8px 12px;">
-                            <option value="all">-- Tất cả các hạng phòng --</option>
-                            <?php foreach ($roomTypes as $rt): ?>
-                                <option value="<?= htmlspecialchars($rt['name']) ?>"><?= htmlspecialchars($rt['name']) ?></option>
-                            <?php endforeach; ?>
+                        <span style="font-size: 13px; font-weight: 700; color: var(--admin-navy);">Hạng phòng:</span>
+                        <select id="admin_roomtype_filter" class="form-control-admin" style="width: auto; padding: 8px 12px;">
+                            <option value="all">Tất cả (VIP &amp; Standard)</option>
+                            <option value="VIP">Hạng VIP</option>
+                            <option value="Standard">Hạng Standard</option>
                         </select>
 
                         <span style="font-size: 13px; font-weight: 700; color: var(--admin-navy); margin-left: 8px;">Tầng:</span>
@@ -184,22 +384,19 @@ $baseUrl = Config::getBaseUrl();
                         </select>
 
                         <span style="font-size: 13px; font-weight: 700; color: var(--admin-navy); margin-left: 8px;">Tìm số phòng:</span>
-                        <input type="text" id="admin_room_search" placeholder="Nhập số phòng (VD: 101, P.202)..." class="form-control-admin" style="width: 200px; padding: 8px 12px;">
+                        <input type="text" id="admin_room_search" placeholder="Nhập số phòng (101, VIP-401)..." class="form-control-admin" style="width: 220px; padding: 8px 12px;">
                     </div>
 
                     <div style="font-size: 13px; color: var(--admin-text-muted);">
-                        Tổng cộng: <strong style="color: var(--admin-navy); font-size: 15px;"><?= count($rooms) ?></strong> buồng phòng
+                        Tổng số buồng phòng Hotel Manager: <strong style="color: var(--admin-navy); font-size: 15px;"><?= count($rooms) ?></strong> phòng
                     </div>
                 </div>
             </div>
 
-            <!-- BẢNG DANH SÁCH CHI TIẾT (CÓ SỬA & XÓA) -->
+            <!-- BẢNG DANH SÁCH CHI TIẾT -->
             <div class="card">
-                <div class="card-header">
-                    <h3 class="card-title">Danh Sách Buồng Phòng &amp; Thao Tác Quản Lý</h3>
-                </div>
                 <div class="table-responsive">
-                    <table class="admin-table" id="room_detail_table">
+                    <table class="admin-table">
                         <thead>
                             <tr>
                                 <th>Số Phòng</th>
@@ -211,59 +408,56 @@ $baseUrl = Config::getBaseUrl();
                             </tr>
                         </thead>
                         <tbody>
-                            <?php if (empty($rooms)): ?>
-                                <tr>
-                                    <td colspan="6" style="text-align: center; padding: 36px; color: var(--admin-text-muted);">Chưa có phòng vật lý nào trong hệ thống.</td>
-                                </tr>
-                            <?php else: ?>
-                                <?php foreach ($rooms as $rm): ?>
-                                    <tr class="room-row-item" 
-                                        data-roomtype="<?= htmlspecialchars($rm['room_type_name']) ?>" 
-                                        data-floor="<?= htmlspecialchars($rm['floor']) ?>"
-                                        data-room-number="<?= htmlspecialchars(strtolower($rm['room_number'])) ?>">
-                                        <td>
-                                            <strong style="font-size: 15px; color: var(--admin-navy);">P. <?= htmlspecialchars($rm['room_number']) ?></strong>
-                                        </td>
-                                        <td>
-                                            <span style="font-weight: 600; color: var(--admin-text);"><?= htmlspecialchars($rm['room_type_name']) ?></span>
-                                        </td>
-                                        <td>
-                                            <span style="background: #F1F5F9; padding: 4px 10px; border-radius: 4px; font-weight: 600; font-size: 12px;">Tầng <?= htmlspecialchars($rm['floor']) ?></span>
-                                        </td>
-                                        <td>
-                                            <span class="badge-status <?= htmlspecialchars($rm['status']) ?>">
-                                                <?= Helper::translateStatus($rm['status']) ?>
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <span style="font-size: 13px; color: var(--admin-text-muted);"><?= !empty($rm['notes']) ? htmlspecialchars($rm['notes']) : '—' ?></span>
-                                        </td>
-                                        <td style="text-align: right; white-space: nowrap;">
-                                            <!-- NÚT SỬA PHÒNG -->
-                                            <button type="button" 
-                                                    class="btn-action-sm btn-action-edit btn-edit-room"
-                                                    data-id="<?= $rm['id'] ?>"
-                                                    data-number="<?= htmlspecialchars($rm['room_number']) ?>"
-                                                    data-type-id="<?= $rm['room_type_id'] ?>"
-                                                    data-floor="<?= $rm['floor'] ?>"
-                                                    data-status="<?= htmlspecialchars($rm['status']) ?>"
-                                                    data-notes="<?= htmlspecialchars($rm['notes'] ?? '') ?>">
-                                                <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
-                                                Sửa
-                                            </button>
+                            <?php foreach ($rooms as $rm): ?>
+                                <?php $isVipRoom = ($rm['room_type_id'] == 1 || strtoupper($rm['room_type_name']) === 'VIP'); ?>
+                                <tr class="room-row-item" 
+                                    data-roomtype="<?= htmlspecialchars($rm['room_type_name']) ?>" 
+                                    data-floor="<?= htmlspecialchars($rm['floor']) ?>"
+                                    data-room-number="<?= htmlspecialchars(strtolower($rm['room_number'])) ?>">
+                                    <td>
+                                        <strong style="font-size: 15px; color: var(--admin-navy);">P. <?= htmlspecialchars($rm['room_number']) ?></strong>
+                                    </td>
+                                    <td>
+                                        <span class="<?= $isVipRoom ? 'badge-vip' : 'badge-standard' ?>">
+                                            <?= $isVipRoom ? '★ VIP' : '✦ Standard' ?>
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span style="background: #F1F5F9; padding: 4px 10px; border-radius: 4px; font-weight: 700; font-size: 12px;">Tầng <?= htmlspecialchars($rm['floor']) ?></span>
+                                    </td>
+                                    <td>
+                                        <span class="badge-status <?= htmlspecialchars($rm['status']) ?>">
+                                            <?= Helper::translateStatus($rm['status']) ?>
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span style="font-size: 13px; color: var(--admin-text-muted);"><?= !empty($rm['notes']) ? htmlspecialchars($rm['notes']) : '—' ?></span>
+                                    </td>
+                                    <td style="text-align: right; white-space: nowrap;">
+                                        <!-- NÚT SỬA PHÒNG -->
+                                        <button type="button" 
+                                                class="btn-action-sm btn-action-edit btn-edit-room"
+                                                data-id="<?= $rm['id'] ?>"
+                                                data-number="<?= htmlspecialchars($rm['room_number']) ?>"
+                                                data-type-id="<?= $rm['room_type_id'] ?>"
+                                                data-floor="<?= $rm['floor'] ?>"
+                                                data-status="<?= htmlspecialchars($rm['status']) ?>"
+                                                data-notes="<?= htmlspecialchars($rm['notes'] ?? '') ?>">
+                                            <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+                                            Sửa
+                                        </button>
 
-                                            <!-- NÚT XÓA PHÒNG -->
-                                            <form action="<?= $baseUrl ?>adminRoom/delete" method="POST" style="display: inline-block; margin-left: 6px;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa phòng <?= htmlspecialchars($rm['room_number']) ?> không? Thao tác này sẽ không thể khôi phục!');">
-                                                <input type="hidden" name="room_id" value="<?= $rm['id'] ?>">
-                                                <button type="submit" class="btn-action-sm btn-action-delete">
-                                                    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                                                    Xóa
-                                                </button>
-                                            </form>
-                                        </td>
-                                    </tr>
-                                <?php endforeach; ?>
-                            <?php endif; ?>
+                                        <!-- NÚT XÓA PHÒNG -->
+                                        <form action="<?= $baseUrl ?>adminRoom/delete" method="POST" style="display: inline-block; margin-left: 6px;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa phòng <?= htmlspecialchars($rm['room_number']) ?> không?');">
+                                            <input type="hidden" name="room_id" value="<?= $rm['id'] ?>">
+                                            <button type="submit" class="btn-action-sm btn-action-delete">
+                                                <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                                Xóa
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
                         </tbody>
                     </table>
                 </div>
@@ -273,7 +467,7 @@ $baseUrl = Config::getBaseUrl();
     </div>
 </div>
 
-<!-- MODAL CHỈNH SỬA THÔNG TIN PHÒNG -->
+<!-- MODAL 1: CHỈNH SỬA PHÒNG VẬT LÝ -->
 <div id="editRoomModal" class="modal-overlay">
     <div class="modal-box">
         <div class="modal-header">
@@ -288,7 +482,7 @@ $baseUrl = Config::getBaseUrl();
                     <label class="form-label-admin">Hạng Phòng *</label>
                     <select name="room_type_id" id="edit_room_type_id" required class="form-control-admin">
                         <?php foreach ($roomTypes as $rt): ?>
-                            <option value="<?= $rt['id'] ?>"><?= htmlspecialchars($rt['name']) ?> (<?= Helper::formatVND($rt['base_price']) ?>)</option>
+                            <option value="<?= $rt['id'] ?>"><?= htmlspecialchars($rt['name']) ?> (<?= Helper::formatVND($rt['base_price']) ?>/đêm)</option>
                         <?php endforeach; ?>
                     </select>
                 </div>
@@ -317,7 +511,7 @@ $baseUrl = Config::getBaseUrl();
 
                 <div class="form-group-admin" style="margin-bottom: 0;">
                     <label class="form-label-admin">Ghi Chú Chi Tiết</label>
-                    <textarea name="notes" id="edit_notes" rows="3" class="form-control-admin" placeholder="Nhập ghi chú đặc điểm buồng phòng..."></textarea>
+                    <textarea name="notes" id="edit_notes" rows="3" class="form-control-admin" placeholder="Nhập ghi chú buồng phòng..."></textarea>
                 </div>
             </div>
 
@@ -329,9 +523,119 @@ $baseUrl = Config::getBaseUrl();
     </div>
 </div>
 
+<!-- MODAL 2: CHỈNH SỬA THÔNG SỐ HẠNG PHÒNG (VIP / STANDARD) -->
+<div id="editTierModal" class="modal-overlay">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3 class="modal-title" id="tierModalTitle">Chỉnh Sửa Hạng Phòng</h3>
+            <button type="button" class="modal-close-btn" id="tierModalCloseBtn">&times;</button>
+        </div>
+        <form action="<?= $baseUrl ?>adminRoom/update_type" method="POST">
+            <input type="hidden" name="id" id="tier_id" value="">
+
+            <div class="modal-body">
+                <div class="form-group-admin">
+                    <label class="form-label-admin">Tên Hạng Phòng *</label>
+                    <input type="text" name="name" id="tier_name" required class="form-control-admin">
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                    <div class="form-group-admin">
+                        <label class="form-label-admin">Giá Cơ Bản / Đêm (VNĐ) *</label>
+                        <input type="number" name="base_price" id="tier_price" required min="100000" step="50000" class="form-control-admin">
+                    </div>
+
+                    <div class="form-group-admin">
+                        <label class="form-label-admin">Diện Tích (m²)</label>
+                        <input type="number" name="size_m2" id="tier_size" min="15" max="500" class="form-control-admin">
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                    <div class="form-group-admin">
+                        <label class="form-label-admin">Loại Giường</label>
+                        <input type="text" name="bed_type" id="tier_bed" class="form-control-admin">
+                    </div>
+
+                    <div class="form-group-admin">
+                        <label class="form-label-admin">Hướng Nhìn (View)</label>
+                        <input type="text" name="view_direction" id="tier_view" class="form-control-admin">
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                    <div class="form-group-admin">
+                        <label class="form-label-admin">Sức Chứa Người Lớn</label>
+                        <input type="number" name="capacity_adults" id="tier_adults" min="1" max="10" class="form-control-admin">
+                    </div>
+
+                    <div class="form-group-admin">
+                        <label class="form-label-admin">Sức Chứa Trẻ Em</label>
+                        <input type="number" name="capacity_children" id="tier_children" min="0" max="6" class="form-control-admin">
+                    </div>
+                </div>
+
+                <div class="form-group-admin">
+                    <label class="form-label-admin">Link Ảnh Đại Diện Chính (URL)</label>
+                    <input type="url" name="primary_image" id="tier_image" class="form-control-admin">
+                </div>
+
+                <div class="form-group-admin" style="margin-bottom: 0;">
+                    <label class="form-label-admin">Mô Tả Hạng Phòng</label>
+                    <textarea name="description" id="tier_desc" rows="3" class="form-control-admin"></textarea>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-admin btn-admin-outline" id="tierModalCancelBtn">Hủy Bỏ</button>
+                <button type="submit" class="btn-admin btn-admin-gold">Lưu Thông Số</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL 3: QUẢN LÝ THƯ VIỆN ẢNH (GALLERY) -->
+<div id="galleryModal" class="modal-overlay">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3 class="modal-title" id="galleryModalTitle">Thư Viện Ảnh Hạng Phòng</h3>
+            <button type="button" class="modal-close-btn" id="galleryModalCloseBtn">&times;</button>
+        </div>
+
+        <div class="modal-body">
+            <!-- FORM THÊM ẢNH MỚI VÀO THƯ VIỆN -->
+            <div style="background: #F8FAFC; border: 1px dashed var(--admin-border); border-radius: 10px; padding: 16px; margin-bottom: 20px;">
+                <h4 style="font-size: 13px; font-weight: 700; color: var(--admin-navy); margin-bottom: 10px;">+ Thêm Ảnh Mới Vào Album</h4>
+                <form action="<?= $baseUrl ?>adminRoom/add_image" method="POST" style="display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center;">
+                    <input type="hidden" name="room_type_id" id="gallery_room_type_id" value="">
+                    
+                    <input type="url" name="image_url" required placeholder="Dán URL ảnh (Unsplash, CDN...)" class="form-control-admin" style="padding: 8px 12px; font-size: 13px;">
+
+                    <label style="font-size: 12px; display: flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap;">
+                        <input type="checkbox" name="is_primary" value="1"> Đặt làm ảnh đại diện
+                    </label>
+
+                    <button type="submit" class="btn-admin btn-admin-primary" style="height: 38px; padding: 0 16px; font-size: 13px; white-space: nowrap;">Thêm Ảnh</button>
+                </form>
+            </div>
+
+            <!-- DANH SÁCH ẢNH TRONG ALBUM -->
+            <h4 style="font-size: 13px; font-weight: 700; color: var(--admin-navy);">Các Hình Ảnh Đang Có Trong Thư Viện</h4>
+            <div id="gallery_container" class="gallery-grid"></div>
+        </div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn-admin btn-admin-outline" id="galleryModalDoneBtn">Đóng Thư Viện</button>
+        </div>
+    </div>
+</div>
+
 <script>
+const roomTypeImages = <?= json_encode($imagesByRoomType) ?>;
+const baseUrl = <?= json_encode($baseUrl) ?>;
+
 document.addEventListener('DOMContentLoaded', () => {
-    // BỘ LỌC HẠNG PHÒNG, TẦNG VÀ TÌM KIẾM SỐ PHÒNG
+    // 1. BỘ LỌC DANH SÁCH BUỒNG PHÒNG
     const typeFilter = document.getElementById('admin_roomtype_filter');
     const floorFilter = document.getElementById('admin_floor_filter');
     const searchInput = document.getElementById('admin_room_search');
@@ -359,53 +663,116 @@ document.addEventListener('DOMContentLoaded', () => {
     if (floorFilter) floorFilter.addEventListener('change', applyFilters);
     if (searchInput) searchInput.addEventListener('input', applyFilters);
 
-    // MODAL CHỈNH SỬA PHÒNG
-    const modal = document.getElementById('editRoomModal');
-    const modalCloseBtn = document.getElementById('modalCloseBtn');
-    const modalCancelBtn = document.getElementById('modalCancelBtn');
-    const modalTitle = document.getElementById('modalEditTitle');
-
-    const editIdInput = document.getElementById('edit_room_id');
-    const editNumInput = document.getElementById('edit_room_number');
-    const editTypeSelect = document.getElementById('edit_room_type_id');
-    const editFloorInput = document.getElementById('edit_floor');
-    const editStatusSelect = document.getElementById('edit_status');
-    const editNotesText = document.getElementById('edit_notes');
-
-    function openEditModal(btn) {
-        const id = btn.getAttribute('data-id');
-        const num = btn.getAttribute('data-number');
-        const typeId = btn.getAttribute('data-type-id');
-        const floor = btn.getAttribute('data-floor');
-        const status = btn.getAttribute('data-status');
-        const notes = btn.getAttribute('data-notes');
-
-        editIdInput.value = id;
-        editNumInput.value = num;
-        editTypeSelect.value = typeId;
-        editFloorInput.value = floor;
-        editStatusSelect.value = status;
-        editNotesText.value = notes;
-
-        modalTitle.textContent = `Chỉnh Sửa Thông Tin Phòng ${num}`;
-        modal.classList.add('open');
-    }
-
-    function closeModal() {
-        modal.classList.remove('open');
-    }
+    // 2. MODAL SỬA PHÒNG VẬT LÝ
+    const roomModal = document.getElementById('editRoomModal');
+    const roomCloseBtn = document.getElementById('modalCloseBtn');
+    const roomCancelBtn = document.getElementById('modalCancelBtn');
 
     document.querySelectorAll('.btn-edit-room').forEach(btn => {
-        btn.addEventListener('click', () => openEditModal(btn));
+        btn.addEventListener('click', () => {
+            document.getElementById('edit_room_id').value = btn.getAttribute('data-id');
+            document.getElementById('edit_room_number').value = btn.getAttribute('data-number');
+            document.getElementById('edit_room_type_id').value = btn.getAttribute('data-type-id');
+            document.getElementById('edit_floor').value = btn.getAttribute('data-floor');
+            document.getElementById('edit_status').value = btn.getAttribute('data-status');
+            document.getElementById('edit_notes').value = btn.getAttribute('data-notes');
+
+            document.getElementById('modalEditTitle').textContent = `Chỉnh Sửa Phòng: ${btn.getAttribute('data-number')}`;
+            roomModal.classList.add('open');
+        });
     });
 
-    if (modalCloseBtn) modalCloseBtn.addEventListener('click', closeModal);
-    if (modalCancelBtn) modalCancelBtn.addEventListener('click', closeModal);
-    if (modal) {
-        modal.addEventListener('click', (e) => {
-            if (e.target === modal) closeModal();
+    function closeRoomModal() { roomModal.classList.remove('open'); }
+    if (roomCloseBtn) roomCloseBtn.addEventListener('click', closeRoomModal);
+    if (roomCancelBtn) roomCancelBtn.addEventListener('click', closeRoomModal);
+    if (roomModal) roomModal.addEventListener('click', e => { if (e.target === roomModal) closeRoomModal(); });
+
+    // 3. MODAL SỬA HẠNG PHÒNG (VIP / STANDARD)
+    const tierModal = document.getElementById('editTierModal');
+    const tierCloseBtn = document.getElementById('tierModalCloseBtn');
+    const tierCancelBtn = document.getElementById('tierModalCancelBtn');
+
+    document.querySelectorAll('.btn-edit-tier').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.getElementById('tier_id').value = btn.getAttribute('data-id');
+            document.getElementById('tier_name').value = btn.getAttribute('data-name');
+            document.getElementById('tier_price').value = btn.getAttribute('data-price');
+            document.getElementById('tier_size').value = btn.getAttribute('data-size');
+            document.getElementById('tier_bed').value = btn.getAttribute('data-bed');
+            document.getElementById('tier_adults').value = btn.getAttribute('data-adults');
+            document.getElementById('tier_children').value = btn.getAttribute('data-children');
+            document.getElementById('tier_view').value = btn.getAttribute('data-view');
+            document.getElementById('tier_desc').value = btn.getAttribute('data-desc');
+            document.getElementById('tier_image').value = btn.getAttribute('data-image');
+
+            document.getElementById('tierModalTitle').textContent = `Chỉnh Sửa Hạng Phòng ${btn.getAttribute('data-name')}`;
+            tierModal.classList.add('open');
+        });
+    });
+
+    function closeTierModal() { tierModal.classList.remove('open'); }
+    if (tierCloseBtn) tierCloseBtn.addEventListener('click', closeTierModal);
+    if (tierCancelBtn) tierCancelBtn.addEventListener('click', closeTierModal);
+    if (tierModal) tierModal.addEventListener('click', e => { if (e.target === tierModal) closeTierModal(); });
+
+    // 4. MODAL QUẢN LÝ ALBUM ẢNH
+    const galleryModal = document.getElementById('galleryModal');
+    const galleryCloseBtn = document.getElementById('galleryModalCloseBtn');
+    const galleryDoneBtn = document.getElementById('galleryModalDoneBtn');
+    const galleryContainer = document.getElementById('gallery_container');
+    const galleryRoomTypeIdInput = document.getElementById('gallery_room_type_id');
+    const galleryModalTitle = document.getElementById('galleryModalTitle');
+
+    document.querySelectorAll('.btn-manage-gallery').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const roomTypeId = btn.getAttribute('data-id');
+            const roomTypeName = btn.getAttribute('data-name');
+
+            galleryRoomTypeIdInput.value = roomTypeId;
+            galleryModalTitle.textContent = `Thư Viện Ảnh Hạng Phòng: ${roomTypeName}`;
+
+            renderGalleryImages(roomTypeId);
+            galleryModal.classList.add('open');
+        });
+    });
+
+    function renderGalleryImages(typeId) {
+        galleryContainer.innerHTML = '';
+        const images = roomTypeImages[typeId] || [];
+
+        if (images.length === 0) {
+            galleryContainer.innerHTML = '<p style="grid-column: 1 / -1; color: var(--admin-text-muted); font-size: 13px; text-align: center; padding: 20px;">Chưa có ảnh nào trong thư viện. Dán link ảnh ở trên để thêm!</p>';
+            return;
+        }
+
+        images.forEach(img => {
+            const item = document.createElement('div');
+            item.className = `gallery-item ${img.is_primary == 1 ? 'is-primary' : ''}`;
+            item.innerHTML = `
+                <img src="${img.image_url}" class="gallery-img" alt="Room image">
+                ${img.is_primary == 1 ? '<span style="position: absolute; top: 4px; left: 4px; background: var(--admin-gold); color: #FFF; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px;">Đại Diện</span>' : ''}
+                <div class="gallery-actions">
+                    ${img.is_primary == 0 ? `
+                        <form action="${baseUrl}adminRoom/set_primary_image" method="POST" style="margin: 0;">
+                            <input type="hidden" name="room_type_id" value="${typeId}">
+                            <input type="hidden" name="image_id" value="${img.id}">
+                            <button type="submit" style="background: none; border: none; color: #FBBF24; cursor: pointer; font-size: 11px; font-weight: 600;" title="Đặt làm ảnh chính">★ Chính</button>
+                        </form>
+                    ` : '<span></span>'}
+                    <form action="${baseUrl}adminRoom/delete_image" method="POST" style="margin: 0;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa ảnh này không?');">
+                        <input type="hidden" name="image_id" value="${img.id}">
+                        <button type="submit" style="background: none; border: none; color: #F87171; cursor: pointer; font-size: 11px; font-weight: 600;" title="Xóa ảnh này">✕ Xóa</button>
+                    </form>
+                </div>
+            `;
+            galleryContainer.appendChild(item);
         });
     }
+
+    function closeGalleryModal() { galleryModal.classList.remove('open'); }
+    if (galleryCloseBtn) galleryCloseBtn.addEventListener('click', closeGalleryModal);
+    if (galleryDoneBtn) galleryDoneBtn.addEventListener('click', closeGalleryModal);
+    if (galleryModal) galleryModal.addEventListener('click', e => { if (e.target === galleryModal) closeGalleryModal(); });
 });
 </script>
 </body>
