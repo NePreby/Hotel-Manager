@@ -100,7 +100,8 @@ class RoomModel {
         DB::execute($sql, $data);
         return (int)DB::lastInsertId();
     }
-/**
+
+    /**
      * Lấy chi tiết một phòng vật lý theo ID kèm thông tin loại phòng và khách sạn
      */
     public function getById(int $id): ?array {
@@ -166,5 +167,35 @@ class RoomModel {
                   AND b.booking_status NOT IN ('cancelled')";
         $row = DB::fetchOne($sql, [':room_id' => $roomId]);
         return ((int)($row['cnt'] ?? 0)) > 0;
+    }
+
+    /**
+     * Thống kê số lượng phòng theo từng trạng thái phục vụ Quản lý Buồng phòng (Housekeeping)
+     */
+    public function getStatusStats(): array {
+        $sql = "SELECT 
+                    COUNT(*) AS total,
+                    SUM(CASE WHEN status = 'available' THEN 1 ELSE 0 END) AS available,
+                    SUM(CASE WHEN status = 'occupied' THEN 1 ELSE 0 END) AS occupied,
+                    SUM(CASE WHEN status = 'cleaning' THEN 1 ELSE 0 END) AS cleaning,
+                    SUM(CASE WHEN status = 'maintenance' THEN 1 ELSE 0 END) AS maintenance
+                FROM rooms";
+        $row = DB::fetchOne($sql);
+        return [
+            'total'       => (int)($row['total'] ?? 0),
+            'available'   => (int)($row['available'] ?? 0),
+            'occupied'    => (int)($row['occupied'] ?? 0),
+            'cleaning'    => (int)($row['cleaning'] ?? 0),
+            'maintenance' => (int)($row['maintenance'] ?? 0)
+        ];
+    }
+
+    /**
+     * Lấy danh sách các tầng có phòng trong khách sạn
+     */
+    public function getDistinctFloors(): array {
+        $sql = "SELECT DISTINCT floor FROM rooms ORDER BY floor ASC";
+        $rows = DB::fetchAll($sql);
+        return array_column($rows, 'floor');
     }
 }

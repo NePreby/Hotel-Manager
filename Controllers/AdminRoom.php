@@ -1,6 +1,6 @@
 <?php
 // ==============================================================
-// CONTROLLER: ADMIN ROOM (QUẢN LÝ PHÒNG & SƠ ĐỒ BUỒNG PHÒNG HOTEL MANAGER)
+// CONTROLLER: ADMIN ROOM (QUẢN LÝ PHÒNG - THÊM / SỬA / XÓA PHÒNG)
 // ==============================================================
 
 namespace Controllers;
@@ -17,7 +17,7 @@ class AdminRoom extends Controller {
     }
 
     /**
-     * Sơ đồ buồng phòng và danh sách phòng vật lý
+     * Danh sách phòng vật lý & Thao tác Thêm, Sửa, Xóa phòng
      */
     public function index(): void {
         $roomModel = new RoomModel();
@@ -26,32 +26,16 @@ class AdminRoom extends Controller {
 
         $rooms = $roomModel->getAllWithDetails();
         $roomTypes = $roomTypeModel->getAllWithFilter();
+        $floors = $roomModel->getDistinctFloors();
         $hotel = $hotelModel->getHotelManager();
 
         $this->view('AdminRoomView', [
-            'pageTitle' => 'Sơ đồ Buồng phòng & Quản lý Phòng | Hotel Manager Admin',
+            'pageTitle' => 'Quản lý Phòng (Thêm / Sửa / Xóa) | Hotel Manager Admin',
             'rooms'     => $rooms,
             'roomTypes' => $roomTypes,
+            'floors'    => $floors,
             'hotel'     => $hotel
         ]);
-    }
-
-    /**
-     * Cập nhật nhanh trạng thái phòng (available, occupied, cleaning, maintenance)
-     */
-    public function update_status(): void {
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $roomId = (int)($_POST['room_id'] ?? 0);
-            $status = $_POST['status'] ?? 'available';
-
-            $validStatuses = ['available', 'occupied', 'cleaning', 'maintenance'];
-            if ($roomId > 0 && in_array($status, $validStatuses)) {
-                $roomModel = new RoomModel();
-                $roomModel->updateStatus($roomId, $status);
-                Session::setFlash('success', "Đã cập nhật trạng thái phòng thành công.");
-            }
-        }
-        $this->redirect('adminRoom');
     }
 
     /**
@@ -66,14 +50,14 @@ class AdminRoom extends Controller {
             $notes = trim($_POST['notes'] ?? '');
 
             if ($roomTypeId <= 0 || empty($roomNumber)) {
-                Session::setFlash('error', "Vui lòng nhập đầy đủ loại phòng và số phòng hợp lệ.");
+                Session::setFlash('error', "Vui lòng chọn hạng phòng và nhập số phòng hợp lệ.");
                 $this->redirect('adminRoom');
                 return;
             }
 
             $roomModel = new RoomModel();
             if ($roomModel->isRoomNumberExists($roomNumber)) {
-                Session::setFlash('error', "Số phòng \"{$roomNumber}\" đã tồn tại trong hệ thống Hotel Manager. Vui lòng chọn số khác.");
+                Session::setFlash('error', "Số phòng \"{$roomNumber}\" đã tồn tại trong hệ thống. Vui lòng chọn số khác.");
                 $this->redirect('adminRoom');
                 return;
             }
@@ -96,7 +80,7 @@ class AdminRoom extends Controller {
     }
 
     /**
-     * Chỉnh sửa thông tin phòng vật lý
+     * Chỉnh sửa thông tin phòng vật lý (Số phòng, hạng phòng, tầng, ghi chú)
      */
     public function update(): void {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -129,7 +113,7 @@ class AdminRoom extends Controller {
 
             $validStatuses = ['available', 'occupied', 'cleaning', 'maintenance'];
             if (!in_array($status, $validStatuses)) {
-                $status = 'available';
+                $status = $currentRoom['status'];
             }
 
             $roomModel->update($roomId, [
@@ -146,7 +130,7 @@ class AdminRoom extends Controller {
     }
 
     /**
-     * Xóa phòng vật lý khỏi hệ thống
+     * Xóa phòng vật lý khỏi hệ thống (Có kiểm tra ràng buộc đơn đặt phòng)
      */
     public function delete(): void {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
