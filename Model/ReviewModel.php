@@ -7,7 +7,10 @@ namespace Model;
 
 use Core\DB;
 
-class ReviewModel {
+class ReviewModel extends DB {
+    public function __construct() {
+        parent::__construct();
+    }
     /**
      * Lấy các đánh giá đã được duyệt của một loại phòng
      */

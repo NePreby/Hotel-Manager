@@ -7,7 +7,10 @@ namespace Model;
 
 use Core\DB;
 
-class BookingModel {
+class BookingModel extends DB {
+    public function __construct() {
+        parent::__construct();
+    }
     /**
      * Tạo mới một đơn đặt phòng kèm chi tiết ngày nhận/trả phòng trong Transaction
      */

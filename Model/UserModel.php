@@ -7,7 +7,10 @@ namespace Model;
 
 use Core\DB;
 
-class UserModel {
+class UserModel extends DB {
+    public function __construct() {
+        parent::__construct();
+    }
     /**
      * Tìm tài khoản theo Email
      */

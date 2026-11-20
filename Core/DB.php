@@ -9,8 +9,20 @@ use PDO;
 use PDOException;
 
 class DB {
+    protected ?PDO $pdo = null;
+    public string $lastError = '';
     private static ?PDO $instance = null;
     private static ?string $connectionError = null;
+
+    /**
+     * Khởi tạo đối tượng DB cho các lớp Model kế thừa (extends DB)
+     */
+    public function __construct() {
+        $this->pdo = self::getConnection();
+        if (!$this->pdo && self::$connectionError) {
+            $this->lastError = self::$connectionError;
+        }
+    }
 
     /**
      * Lấy thực thể PDO Singleton duy nhất

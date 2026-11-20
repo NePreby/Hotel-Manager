@@ -13,6 +13,16 @@ use Model\RoomModel;
 use Model\BookingModel;
 
 class Booking extends Controller {
+    private RoomTypeModel $roomTypeModel;
+    private RoomModel $roomModel;
+    private BookingModel $bookingModel;
+
+    public function __construct() {
+        $this->roomTypeModel = $this->model('RoomTypeModel');
+        $this->roomModel = $this->model('RoomModel');
+        $this->bookingModel = $this->model('BookingModel');
+    }
+
     /**
      * Màn hình xác nhận đặt phòng và thông tin khách lưu trú
      */
@@ -36,16 +46,13 @@ class Booking extends Controller {
             $this->redirect("room/detail/{$roomTypeId}");
         }
 
-        $roomTypeModel = new RoomTypeModel();
-        $roomModel = new RoomModel();
-
-        $room = $roomTypeModel->getById($roomTypeId);
+        $room = $this->roomTypeModel->getById($roomTypeId);
         if (!$room) {
             $this->redirect('room');
         }
 
         // Kiểm tra phòng trống
-        $available = $roomModel->countAvailableRooms($roomTypeId, $checkIn, $checkOut);
+        $available = $this->roomModel->countAvailableRooms($roomTypeId, $checkIn, $checkOut);
         if ($available <= 0) {
             Session::setFlash('error', 'Rất tiếc, loại phòng này đã hết phòng trống trong khoảng thời gian đã chọn.');
             $this->redirect("room/detail/{$roomTypeId}");
@@ -100,17 +107,13 @@ class Booking extends Controller {
             $this->redirect("booking?room_type_id={$roomTypeId}&check_in={$checkIn}&check_out={$checkOut}");
         }
 
-        $roomTypeModel = new RoomTypeModel();
-        $roomModel = new RoomModel();
-        $bookingModel = new BookingModel();
-
-        $room = $roomTypeModel->getById($roomTypeId);
+        $room = $this->roomTypeModel->getById($roomTypeId);
         if (!$room) {
             $this->redirect('room');
         }
 
         // Kiểm tra lại phòng trống thời gian thực để ngăn chặn overbooking
-        $available = $roomModel->countAvailableRooms($roomTypeId, $checkIn, $checkOut);
+        $available = $this->roomModel->countAvailableRooms($roomTypeId, $checkIn, $checkOut);
         if ($available <= 0) {
             Session::setFlash('error', 'Rất tiếc, phòng đã được đặt bởi khách hàng khác trong lúc thao tác. Quý khách vui lòng chọn phòng khác.');
             $this->redirect('room');
@@ -145,7 +148,7 @@ class Booking extends Controller {
             'subtotal'        => $totalAmount
         ];
 
-        $newBooking = $bookingModel->createBooking($bookingData, $detailData);
+        $newBooking = $this->bookingModel->createBooking($bookingData, $detailData);
         if (!$newBooking) {
             Session::setFlash('error', 'Có lỗi xảy ra khi tạo đơn hàng. Vui lòng thử lại sau ít phút.');
             $this->redirect("booking?room_type_id={$roomTypeId}&check_in={$checkIn}&check_out={$checkOut}");

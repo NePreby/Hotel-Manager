@@ -7,7 +7,10 @@ namespace Model;
 
 use Core\DB;
 
-class RoomTypeModel {
+class RoomTypeModel extends DB {
+    public function __construct() {
+        parent::__construct();
+    }
     /**
      * Lấy danh sách loại phòng kèm hình ảnh đại diện và bộ lọc đa tiêu chí (dành cho Hotel Manager)
      */

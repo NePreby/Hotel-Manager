@@ -10,8 +10,11 @@ use Core\Session;
 use Model\UserModel;
 
 class AdminUser extends Controller {
+    private UserModel $userModel;
+
     public function __construct() {
         $this->requireAdmin(); // Chỉ tài khoản Admin tối cao mới được quản trị người dùng
+        $this->userModel = $this->model('UserModel');
     }
 
     /**
@@ -19,8 +22,7 @@ class AdminUser extends Controller {
      */
     public function index(): void {
         $role = $_GET['role'] ?? null;
-        $userModel = new UserModel();
-        $users = $userModel->getAllUsers($role);
+        $users = $this->userModel->getAllUsers($role);
 
         $this->view('AdminUserView', [
             'pageTitle'   => 'Quản lý Tài khoản & Phân quyền | Hotel Manager Admin',
@@ -38,8 +40,7 @@ class AdminUser extends Controller {
             $status = $_POST['status'] ?? 'active';
 
             if ($userId > 0 && in_array($status, ['active', 'locked'])) {
-                $userModel = new UserModel();
-                $userModel->updateStatus($userId, $status);
+                $this->userModel->updateStatus($userId, $status);
                 Session::setFlash('success', "Cập nhật trạng thái tài khoản thành công.");
             }
         }

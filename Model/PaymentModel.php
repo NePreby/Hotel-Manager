@@ -7,7 +7,10 @@ namespace Model;
 
 use Core\DB;
 
-class PaymentModel {
+class PaymentModel extends DB {
+    public function __construct() {
+        parent::__construct();
+    }
     /**
      * Ghi nhật ký giao dịch thanh toán vào bảng payments
      */

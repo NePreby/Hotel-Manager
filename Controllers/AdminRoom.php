@@ -12,25 +12,28 @@ use Model\RoomTypeModel;
 use Model\HotelModel;
 
 class AdminRoom extends Controller {
+    private RoomModel $roomModel;
+    private RoomTypeModel $roomTypeModel;
+    private HotelModel $hotelModel;
+
     public function __construct() {
         $this->requireStaffOrAdmin();
+        $this->roomModel = $this->model('RoomModel');
+        $this->roomTypeModel = $this->model('RoomTypeModel');
+        $this->hotelModel = $this->model('HotelModel');
     }
 
     /**
-     * Màn hình Quản lý Phòng tổng hợp: Quản lý 2 Hạng phòng (VIP & Standard) và Danh mục Buồng phòng
+     * Màn hình Quản lý Phòng: Quản lý buồng phòng và phân loại hạng phòng
      */
     public function index(): void {
-        $roomModel = new RoomModel();
-        $roomTypeModel = new RoomTypeModel();
-        $hotelModel = new HotelModel();
-
         // 1. Lấy danh sách hạng phòng của Hotel Manager: VIP & Standard
-        $roomTypes = $roomTypeModel->getAllWithFilter();
+        $roomTypes = $this->roomTypeModel->getAllWithFilter();
 
         // 2. Lấy toàn bộ danh sách phòng vật lý
-        $rooms = $roomModel->getAllWithDetails();
-        $floors = $roomModel->getDistinctFloors();
-        $hotel = $hotelModel->getHotelManager();
+        $rooms = $this->roomModel->getAllWithDetails();
+        $floors = $this->roomModel->getDistinctFloors();
+        $hotel = $this->hotelModel->getHotelManager();
 
         $this->view('AdminRoomView', [
             'pageTitle' => 'Quản lý Buồng Phòng | Hotel Manager Admin',
@@ -69,8 +72,7 @@ class AdminRoom extends Controller {
         }
 
         // 3. Fallback lấy theo ảnh đại diện chính của hạng phòng
-        $roomTypeModel = new RoomTypeModel();
-        $typeImages = $roomTypeModel->getImages($roomTypeId);
+        $typeImages = $this->roomTypeModel->getImages($roomTypeId);
         if (!empty($typeImages[0]['image_url'])) {
             return $typeImages[0]['image_url'];
         }
@@ -101,8 +103,7 @@ class AdminRoom extends Controller {
                 return;
             }
 
-            $roomModel = new RoomModel();
-            if ($roomModel->isRoomNumberExists($roomNumber)) {
+            if ($this->roomModel->isRoomNumberExists($roomNumber)) {
                 Session::setFlash('error', "Số phòng \"{$roomNumber}\" đã tồn tại trong hệ thống Hotel Manager. Vui lòng chọn số khác.");
                 $this->redirect('adminRoom');
                 return;
@@ -115,7 +116,7 @@ class AdminRoom extends Controller {
 
             $imageUrl = $this->processRoomImage($_FILES['image_file'] ?? null, $urlImage, $roomTypeId);
 
-            $roomModel->create([
+            $this->roomModel->create([
                 ':room_type_id'   => $roomTypeId,
                 ':room_number'    => $roomNumber,
                 ':floor'          => max(1, $floor),
@@ -157,15 +158,14 @@ class AdminRoom extends Controller {
                 return;
             }
 
-            $roomModel = new RoomModel();
-            $currentRoom = $roomModel->getById($roomId);
+            $currentRoom = $this->roomModel->getById($roomId);
             if (!$currentRoom) {
                 Session::setFlash('error', "Không tìm thấy phòng cần chỉnh sửa trong hệ thống.");
                 $this->redirect('adminRoom');
                 return;
             }
 
-            if ($roomModel->isRoomNumberExists($roomNumber, $roomId)) {
+            if ($this->roomModel->isRoomNumberExists($roomNumber, $roomId)) {
                 Session::setFlash('error', "Số phòng \"{$roomNumber}\" đã được sử dụng bởi một phòng khác.");
                 $this->redirect('adminRoom');
                 return;
@@ -185,7 +185,7 @@ class AdminRoom extends Controller {
                 $imageUrl = $currentRoom['image_url'] ?? '';
             }
 
-            $roomModel->update($roomId, [
+            $this->roomModel->update($roomId, [
                 'room_type_id'   => $roomTypeId,
                 'room_number'    => $roomNumber,
                 'floor'          => max(1, $floor),
@@ -217,8 +217,7 @@ class AdminRoom extends Controller {
                 return;
             }
 
-            $roomModel = new RoomModel();
-            $room = $roomModel->getById($roomId);
+            $room = $this->roomModel->getById($roomId);
             if (!$room) {
                 Session::setFlash('error', "Phòng không tồn tại hoặc đã bị xóa trước đó.");
                 $this->redirect('adminRoom');
@@ -226,13 +225,13 @@ class AdminRoom extends Controller {
             }
 
             // Kiểm tra an toàn: Không cho xóa nếu đang gắn với đơn đặt phòng chưa hủy
-            if ($roomModel->hasActiveBookings($roomId)) {
+            if ($this->roomModel->hasActiveBookings($roomId)) {
                 Session::setFlash('error', "Không thể xóa phòng {$room['room_number']} vì đang có lịch đặt phòng chưa hoàn tất. Vui lòng chuyển trạng thái phòng sang 'Bảo trì' thay vì xóa.");
                 $this->redirect('adminRoom');
                 return;
             }
 
-            $roomModel->delete($roomId);
+            $this->roomModel->delete($roomId);
             Session::setFlash('success', "Đã xóa phòng {$room['room_number']} khỏi hệ thống.");
         }
         $this->redirect('adminRoom');
@@ -255,8 +254,7 @@ class AdminRoom extends Controller {
                 return;
             }
 
-            $roomTypeModel = new RoomTypeModel();
-            $roomTypeModel->create([
+            $this->roomTypeModel->create([
                 'hotel_id'          => 1,
                 'name'              => $name,
                 'base_price'        => $basePrice,
@@ -286,14 +284,13 @@ class AdminRoom extends Controller {
                 return;
             }
 
-            $roomTypeModel = new RoomTypeModel();
-            if ($roomTypeModel->hasPhysicalRooms($id)) {
+            if ($this->roomTypeModel->hasPhysicalRooms($id)) {
                 Session::setFlash('error', "Không thể xóa hạng phòng này vì đang có buồng phòng vật lý đang được gán. Vui lòng chuyển hạng cho các phòng trước khi xóa.");
                 $this->redirect('adminRoom');
                 return;
             }
 
-            $roomTypeModel->delete($id);
+            $this->roomTypeModel->delete($id);
             Session::setFlash('success', "Đã xóa hạng phòng khỏi hệ thống.");
         }
         $this->redirect('adminRoom');

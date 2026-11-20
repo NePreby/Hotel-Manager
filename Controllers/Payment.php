@@ -13,6 +13,14 @@ use Model\BookingModel;
 use Model\PaymentModel;
 
 class Payment extends Controller {
+    private BookingModel $bookingModel;
+    private PaymentModel $paymentModel;
+
+    public function __construct() {
+        $this->bookingModel = $this->model('BookingModel');
+        $this->paymentModel = $this->model('PaymentModel');
+    }
+
     /**
      * Tạo URL thanh toán VNPay và chuyển hướng người dùng sang cổng Sandbox
      */
@@ -21,8 +29,7 @@ class Payment extends Controller {
             $this->redirect('room');
         }
 
-        $bookingModel = new BookingModel();
-        $booking = $bookingModel->getByCode((string)$bookingCode);
+        $booking = $this->bookingModel->getByCode((string)$bookingCode);
 
         if (!$booking) {
             Session::setFlash('error', 'Không tìm thấy thông tin đơn đặt phòng.');
@@ -51,8 +58,6 @@ class Payment extends Controller {
      */
     public function vnpay_return(): void {
         $getData = $_GET;
-        $bookingModel = new BookingModel();
-        $paymentModel = new PaymentModel();
 
         $isValidSignature = VNPay::validateSignature($getData);
         $vnp_ResponseCode = $getData['vnp_ResponseCode'] ?? '';
@@ -61,15 +66,15 @@ class Payment extends Controller {
         $transactionId = $getData['vnp_TransactionNo'] ?? ($getData['vnp_TxnRef'] ?? '');
         $bankCode = $getData['vnp_BankCode'] ?? '';
 
-        $booking = $bookingModel->getByCode($bookingCode);
+        $booking = $this->bookingModel->getByCode($bookingCode);
 
         if ($isValidSignature && $vnp_ResponseCode === '00') {
             // Thanh toán thành công hợp lệ
             if ($booking) {
-                $bookingModel->updatePaymentStatus((int)$booking['id'], 'paid');
-                $bookingModel->updateBookingStatus((int)$booking['id'], 'confirmed');
+                $this->bookingModel->updatePaymentStatus((int)$booking['id'], 'paid');
+                $this->bookingModel->updateBookingStatus((int)$booking['id'], 'confirmed');
 
-                $paymentModel->logPayment([
+                $this->paymentModel->logPayment([
                     'booking_id'        => (int)$booking['id'],
                     'payment_method'    => 'vnpay',
                     'transaction_id'    => $transactionId,
@@ -93,7 +98,7 @@ class Payment extends Controller {
         } else {
             // Thanh toán thất bại hoặc bị hủy
             if ($booking) {
-                $paymentModel->logPayment([
+                $this->paymentModel->logPayment([
                     'booking_id'        => (int)$booking['id'],
                     'payment_method'    => 'vnpay',
                     'transaction_id'    => $transactionId,
@@ -124,8 +129,7 @@ class Payment extends Controller {
         $bookingCode = $_GET['code'] ?? '';
         $status = $_GET['status'] ?? 'success';
 
-        $bookingModel = new BookingModel();
-        $booking = $bookingModel->getByCode($bookingCode);
+        $booking = $this->bookingModel->getByCode($bookingCode);
 
         $this->view('PaymentResultView', [
             'pageTitle'    => 'Xác nhận Đặt phòng | Hotel Manager',

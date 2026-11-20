@@ -10,12 +10,17 @@ use Model\HotelModel;
 use Model\RoomTypeModel;
 
 class Home extends Controller {
-    public function index(): void {
-        $hotelModel = new HotelModel();
-        $roomTypeModel = new RoomTypeModel();
+    private HotelModel $hotelModel;
+    private RoomTypeModel $roomTypeModel;
 
-        $hotel = $hotelModel->getHotelManager();
-        $allRooms = $roomTypeModel->getAllWithFilter();
+    public function __construct() {
+        $this->hotelModel = $this->model('HotelModel');
+        $this->roomTypeModel = $this->model('RoomTypeModel');
+    }
+
+    public function index(): void {
+        $hotel = $this->hotelModel->getHotelManager();
+        $allRooms = $this->roomTypeModel->getAllWithFilter();
 
         $this->view('HomeView', [
             'pageTitle'     => 'Hotel Manager | Khách Sạn & Khu Nghỉ Dưỡng 5 Sao Quốc Tế',

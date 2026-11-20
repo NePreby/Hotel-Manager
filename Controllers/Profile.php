@@ -12,8 +12,13 @@ use Model\BookingModel;
 use Model\UserModel;
 
 class Profile extends Controller {
+    private UserModel $userModel;
+    private BookingModel $bookingModel;
+
     public function __construct() {
         $this->requireAuth();
+        $this->userModel = $this->model('UserModel');
+        $this->bookingModel = $this->model('BookingModel');
     }
 
     /**
@@ -21,11 +26,8 @@ class Profile extends Controller {
      */
     public function index(): void {
         $currentUser = Session::user();
-        $userModel = new UserModel();
-        $user = $userModel->findById((int)$currentUser['id']);
-
-        $bookingModel = new BookingModel();
-        $bookings = $bookingModel->getByUserId((int)$user['id']);
+        $user = $this->userModel->findById((int)$currentUser['id']);
+        $bookings = $this->bookingModel->getByUserId((int)$user['id']);
 
         $this->view('HistoryView', [
             'pageTitle' => 'Hồ sơ & Lịch sử Đặt phòng | Hotel Manager',
@@ -45,8 +47,7 @@ class Profile extends Controller {
             $this->redirect('profile');
         }
 
-        $bookingModel = new BookingModel();
-        $booking = $bookingModel->getById($id);
+        $booking = $this->bookingModel->getById($id);
 
         if (!$booking || (int)$booking['user_id'] !== (int)$currentUser['id']) {
             Session::setFlash('error', 'Không tìm thấy đơn đặt phòng hoặc bạn không có quyền hủy đơn này.');
@@ -58,7 +59,7 @@ class Profile extends Controller {
             $this->redirect('profile');
         }
 
-        $success = $bookingModel->cancelBooking($id, (int)$currentUser['id']);
+        $success = $this->bookingModel->cancelBooking($id, (int)$currentUser['id']);
         if ($success) {
             Session::setFlash('success', "Đã hủy thành công đơn đặt phòng #{$booking['booking_code']}.");
         } else {
@@ -78,10 +79,9 @@ class Profile extends Controller {
             $currentUser = Session::user();
 
             if (!empty($name)) {
-                $userModel = new UserModel();
-                $userModel->updateProfile((int)$currentUser['id'], $name, $phone);
+                $this->userModel->updateProfile((int)$currentUser['id'], $name, $phone);
 
-                $updated = $userModel->findById((int)$currentUser['id']);
+                $updated = $this->userModel->findById((int)$currentUser['id']);
                 Session::loginUser($updated);
 
                 Session::setFlash('success', 'Cập nhật thông tin hồ sơ thành công.');

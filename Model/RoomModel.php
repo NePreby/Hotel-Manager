@@ -7,7 +7,10 @@ namespace Model;
 
 use Core\DB;
 
-class RoomModel {
+class RoomModel extends DB {
+    public function __construct() {
+        parent::__construct();
+    }
     /**
      * Lấy toàn bộ danh sách phòng vật lý phục vụ sơ đồ buồng phòng & quản lý phòng
      */

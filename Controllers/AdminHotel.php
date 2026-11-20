@@ -10,16 +10,18 @@ use Core\Session;
 use Model\HotelModel;
 
 class AdminHotel extends Controller {
+    private HotelModel $hotelModel;
+
     public function __construct() {
         $this->requireStaffOrAdmin();
+        $this->hotelModel = $this->model('HotelModel');
     }
 
     /**
      * Màn hình thông tin và cấu hình khách sạn Hotel Manager
      */
     public function index(): void {
-        $hotelModel = new HotelModel();
-        $hotel = $hotelModel->getHotelManager();
+        $hotel = $this->hotelModel->getHotelManager();
 
         $this->view('AdminHotelView', [
             'pageTitle' => 'Thông tin & Cấu hình Khách sạn | Hotel Manager Admin',
@@ -47,8 +49,7 @@ class AdminHotel extends Controller {
                 return;
             }
 
-            $hotelModel = new HotelModel();
-            $hotelModel->update(1, [
+            $this->hotelModel->update(1, [
                 'name'        => $name,
                 'address'     => $address,
                 'city'        => $city,

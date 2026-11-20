@@ -12,13 +12,22 @@ use Model\RoomModel;
 use Model\ReviewModel;
 
 class Room extends Controller {
+    private RoomTypeModel $roomTypeModel;
+    private HotelModel $hotelModel;
+    private RoomModel $roomModel;
+    private ReviewModel $reviewModel;
+
+    public function __construct() {
+        $this->roomTypeModel = $this->model('RoomTypeModel');
+        $this->hotelModel = $this->model('HotelModel');
+        $this->roomModel = $this->model('RoomModel');
+        $this->reviewModel = $this->model('ReviewModel');
+    }
+
     /**
      * Danh sách hạng phòng của Hotel Manager và bộ lọc tiêu chí
      */
     public function index(): void {
-        $roomTypeModel = new RoomTypeModel();
-        $hotelModel = new HotelModel();
-
         $filters = [
             'keyword'        => $_GET['keyword'] ?? ($_GET['city'] ?? ''),
             'bed_type'       => $_GET['bed_type'] ?? '',
@@ -29,8 +38,8 @@ class Room extends Controller {
             'check_out'      => $_GET['check_out'] ?? ''
         ];
 
-        $rooms = $roomTypeModel->getAllWithFilter($filters);
-        $hotel = $hotelModel->getHotelManager();
+        $rooms = $this->roomTypeModel->getAllWithFilter($filters);
+        $hotel = $this->hotelModel->getHotelManager();
 
         $this->view('RoomListView', [
             'pageTitle' => 'Bộ Sưu Tập Hạng Phòng & Biệt Thự | Hotel Manager',
@@ -49,18 +58,14 @@ class Room extends Controller {
             $this->redirect('room');
         }
 
-        $roomTypeModel = new RoomTypeModel();
-        $roomModel = new RoomModel();
-        $reviewModel = new ReviewModel();
-
-        $room = $roomTypeModel->getById($id);
+        $room = $this->roomTypeModel->getById($id);
         if (!$room) {
             $this->redirect('room');
         }
 
-        $images = $roomTypeModel->getImages($id);
-        $amenities = $roomTypeModel->getAmenities($id);
-        $reviews = $reviewModel->getApprovedByRoomType($id);
+        $images = $this->roomTypeModel->getImages($id);
+        $amenities = $this->roomTypeModel->getAmenities($id);
+        $reviews = $this->reviewModel->getApprovedByRoomType($id);
 
         // Ràng buộc: ngày nhận phòng phải > ngày hiện tại, ngày trả phải >= ngày nhận
         $today = date('Y-m-d');
@@ -73,7 +78,7 @@ class Room extends Controller {
             $checkOut = date('Y-m-d', strtotime($checkIn . ' + 1 day'));
         }
 
-        $availableCount = $roomModel->countAvailableRooms($id, $checkIn, $checkOut);
+        $availableCount = $this->roomModel->countAvailableRooms($id, $checkIn, $checkOut);
 
         $this->view('RoomDetailView', [
             'pageTitle'      => $room['name'] . ' | Hotel Manager',
@@ -99,8 +104,7 @@ class Room extends Controller {
             $this->json(['status' => 'error', 'message' => 'Dữ liệu kiểm tra không hợp lệ'], 400);
         }
 
-        $roomModel = new RoomModel();
-        $available = $roomModel->countAvailableRooms($roomTypeId, $checkIn, $checkOut);
+        $available = $this->roomModel->countAvailableRooms($roomTypeId, $checkIn, $checkOut);
 
         $this->json([
             'status'          => 'success',

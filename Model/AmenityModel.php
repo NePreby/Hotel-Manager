@@ -7,7 +7,11 @@ namespace Model;
 
 use Core\DB;
 
-class AmenityModel {
+class AmenityModel extends DB {
+    public function __construct() {
+        parent::__construct();
+    }
+
     /**
      * Lấy toàn bộ danh mục tiện nghi
      */
@@ -34,6 +38,7 @@ class AmenityModel {
             return true;
         } catch (\Exception $e) {
             DB::rollBack();
+            $this->lastError = $e->getMessage();
             return false;
         }
     }

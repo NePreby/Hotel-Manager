@@ -7,7 +7,10 @@ namespace Model;
 
 use Core\DB;
 
-class HotelModel {
+class HotelModel extends DB {
+    public function __construct() {
+        parent::__construct();
+    }
     /**
      * Lấy thông tin khách sạn Hotel Manager (Khách sạn chính ID 1)
      */

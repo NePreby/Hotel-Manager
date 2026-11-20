@@ -49,13 +49,15 @@ class App {
     }
 
     /**
-     * Tách và làm sạch chuỗi URL từ $_GET['url']
+     * Tách và làm sạch chuỗi URL từ $_GET['url'] chuẩn MVC
      */
     protected function parseUrl(): array {
         if (isset($_GET['url'])) {
-            $raw = trim($_GET['url'], '/');
-            $clean = filter_var($raw, FILTER_SANITIZE_URL);
-            return explode('/', $clean);
+            $url = trim($_GET['url'], '/');
+            // Chỉ giữ lại ký tự hợp lệ: a-z, A-Z, 0-9, gạch dưới _, gạch ngang - và gạch chéo /
+            $url = preg_replace('/[^a-zA-Z0-9_\-\/]/', '', $url);
+            // Loại bỏ các phần tử rỗng nếu người dùng gõ nhiều dấu //
+            return array_values(array_filter(explode('/', $url)));
         }
         return [];
     }

@@ -11,8 +11,13 @@ use Model\BookingModel;
 use Model\RoomModel;
 
 class AdminBooking extends Controller {
+    private BookingModel $bookingModel;
+    private RoomModel $roomModel;
+
     public function __construct() {
         $this->requireStaffOrAdmin();
+        $this->bookingModel = $this->model('BookingModel');
+        $this->roomModel = $this->model('RoomModel');
     }
 
     /**
@@ -20,11 +25,8 @@ class AdminBooking extends Controller {
      */
     public function index(): void {
         $status = $_GET['status'] ?? null;
-        $bookingModel = new BookingModel();
-        $roomModel = new RoomModel();
-
-        $bookings = $bookingModel->getAllForAdmin($status);
-        $rooms = $roomModel->getAllWithDetails();
+        $bookings = $this->bookingModel->getAllForAdmin($status);
+        $rooms = $this->roomModel->getAllWithDetails();
 
         $this->view('AdminBookingView', [
             'pageTitle'      => 'Quản lý Đặt phòng & Lưu trú | Hotel Manager Admin',
@@ -44,20 +46,17 @@ class AdminBooking extends Controller {
 
             $valid = ['pending', 'confirmed', 'checked_in', 'checked_out', 'cancelled'];
             if ($id > 0 && in_array($status, $valid)) {
-                $bookingModel = new BookingModel();
-                $booking = $bookingModel->getById($id);
+                $booking = $this->bookingModel->getById($id);
 
-                $bookingModel->updateBookingStatus($id, $status);
+                $this->bookingModel->updateBookingStatus($id, $status);
 
                 // Nếu check-in và có phòng vật lý được gán, cập nhật phòng sang 'occupied'
                 if ($status === 'checked_in' && !empty($booking['room_id'])) {
-                    $roomModel = new RoomModel();
-                    $roomModel->updateStatus((int)$booking['room_id'], 'occupied');
+                    $this->roomModel->updateStatus((int)$booking['room_id'], 'occupied');
                 }
                 // Nếu check-out, chuyển phòng sang 'cleaning' để dọn dẹp
                 if ($status === 'checked_out' && !empty($booking['room_id'])) {
-                    $roomModel = new RoomModel();
-                    $roomModel->updateStatus((int)$booking['room_id'], 'cleaning');
+                    $this->roomModel->updateStatus((int)$booking['room_id'], 'cleaning');
                 }
 
                 Session::setFlash('success', "Cập nhật trạng thái đơn đặt phòng thành công.");
@@ -75,8 +74,7 @@ class AdminBooking extends Controller {
             $roomId = (int)($_POST['room_id'] ?? 0);
 
             if ($bookingId > 0 && $roomId > 0) {
-                $bookingModel = new BookingModel();
-                $bookingModel->assignRoom($bookingId, $roomId);
+                $this->bookingModel->assignRoom($bookingId, $roomId);
                 Session::setFlash('success', "Đã gán phòng vật lý thành công cho đơn đặt phòng.");
             }
         }

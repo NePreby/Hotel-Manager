@@ -10,16 +10,18 @@ use Core\Session;
 use Model\ReviewModel;
 
 class AdminReview extends Controller {
+    private ReviewModel $reviewModel;
+
     public function __construct() {
         $this->requireStaffOrAdmin();
+        $this->reviewModel = $this->model('ReviewModel');
     }
 
     /**
      * Danh sách toàn bộ đánh giá của khách hàng
      */
     public function index(): void {
-        $reviewModel = new ReviewModel();
-        $reviews = $reviewModel->getAllForAdmin();
+        $reviews = $this->reviewModel->getAllForAdmin();
 
         $this->view('AdminReviewView', [
             'pageTitle' => 'Kiểm duyệt Đánh giá | Hotel Manager Admin',
@@ -36,8 +38,7 @@ class AdminReview extends Controller {
             $status = $_POST['status'] ?? 'approved';
 
             if ($id > 0 && in_array($status, ['approved', 'hidden'])) {
-                $reviewModel = new ReviewModel();
-                $reviewModel->updateStatus($id, $status);
+                $this->reviewModel->updateStatus($id, $status);
                 Session::setFlash('success', "Cập nhật trạng thái đánh giá thành công.");
             }
         }

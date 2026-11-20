@@ -9,9 +9,14 @@ use Core\Controller;
 use Core\Session;
 use Core\Helper;
 use Model\ReviewModel;
-use Model\BookingModel;
 
 class Review extends Controller {
+    private ReviewModel $reviewModel;
+
+    public function __construct() {
+        $this->reviewModel = $this->model('ReviewModel');
+    }
+
     /**
      * Khách hàng gửi đánh giá sau khi hoàn thành lưu trú
      */
@@ -34,9 +39,8 @@ class Review extends Controller {
         }
 
         $user = Session::user();
-        $reviewModel = new ReviewModel();
 
-        $reviewModel->createReview([
+        $this->reviewModel->createReview([
             'booking_id'   => $bookingId,
             'user_id'      => (int)$user['id'],
             'room_type_id' => $roomTypeId,

@@ -11,6 +11,12 @@ use Core\Helper;
 use Model\UserModel;
 
 class Auth extends Controller {
+    private UserModel $userModel;
+
+    public function __construct() {
+        $this->userModel = $this->model('UserModel');
+    }
+
     /**
      * Màn hình đăng nhập tài khoản
      */
@@ -33,10 +39,9 @@ class Auth extends Controller {
                 $this->redirect('auth/login');
             }
 
-            $userModel = new UserModel();
-            $user = $userModel->findByEmail($email);
+            $user = $this->userModel->findByEmail($email);
 
-            if ($user && $userModel->verifyPassword($password, $user['password_hash'])) {
+            if ($user && $this->userModel->verifyPassword($password, $user['password_hash'])) {
                 if ($user['status'] === 'locked') {
                     Session::setFlash('error', 'Tài khoản của quý khách hiện đang bị tạm khóa. Vui lòng liên hệ lễ tân.');
                     $this->redirect('auth/login');
@@ -91,15 +96,14 @@ class Auth extends Controller {
                 $this->redirect('auth/register');
             }
 
-            $userModel = new UserModel();
-            $existing = $userModel->findByEmail($email);
+            $existing = $this->userModel->findByEmail($email);
             if ($existing) {
                 Session::setFlash('error', 'Địa chỉ email này đã được sử dụng trên hệ thống.');
                 $this->redirect('auth/register');
             }
 
-            $userId = $userModel->register($name, $email, $phone, $password);
-            $newUser = $userModel->findById($userId);
+            $userId = $this->userModel->register($name, $email, $phone, $password);
+            $newUser = $this->userModel->findById($userId);
             Session::loginUser($newUser);
 
             Session::setFlash('success', 'Chúc mừng quý khách đã gia nhập câu lạc bộ thành viên Hotel Manager Club!');

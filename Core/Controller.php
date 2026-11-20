@@ -22,9 +22,17 @@ class Controller {
     }
 
     /**
-     * Nạp và hiển thị View kèm dữ liệu
+     * Nạp và hiển thị View kèm dữ liệu (tự động truyền $baseUrl và $currentUser)
      */
     protected function view(string $viewName, array $data = []): void {
+        // Tự động cung cấp các biến môi trường chuẩn cho View nếu chưa có
+        if (!isset($data['baseUrl'])) {
+            $data['baseUrl'] = $this->getBaseUrl();
+        }
+        if (!isset($data['currentUser'])) {
+            $data['currentUser'] = $this->currentUser();
+        }
+
         // Giải nén các biến từ mảng dữ liệu để View có thể truy cập trực tiếp
         extract($data);
 
@@ -34,6 +42,34 @@ class Controller {
         } else {
             die("Lỗi MVC: Không tìm thấy View [{$viewName}] tại [{$viewFile}]");
         }
+    }
+
+    /**
+     * Lấy đường dẫn gốc của ứng dụng (ví dụ: /website%20hotel%20manager/)
+     */
+    public function getBaseUrl(): string {
+        return Config::getBaseUrl();
+    }
+
+    /**
+     * Kiểm tra trạng thái đã đăng nhập của người dùng
+     */
+    public function isLoggedIn(): bool {
+        return Session::isLoggedIn();
+    }
+
+    /**
+     * Lấy thông tin tài khoản hiện tại đang đăng nhập
+     */
+    public function currentUser(): ?array {
+        return Session::user();
+    }
+
+    /**
+     * Middleware xác thực tài khoản quản trị (tương thích mẫu MVC Hảo)
+     */
+    public function checkAuth(): void {
+        $this->requireStaffOrAdmin();
     }
 
     /**
