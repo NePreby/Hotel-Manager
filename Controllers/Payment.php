@@ -56,7 +56,7 @@ class Payment extends Controller {
             $this->redirect("payment/result?code={$bookingCode}&status=success");
         }
 
-        $orderInfo = "Thanh toán đặt phòng AuraStay - Mã: {$booking['booking_code']}";
+        $orderInfo = "Thanh toan dat phong AuraStay Ma " . $booking['booking_code'];
         $paymentUrl = VNPay::createPaymentUrl(
             $booking['booking_code'],
             (float)$booking['total_amount'],

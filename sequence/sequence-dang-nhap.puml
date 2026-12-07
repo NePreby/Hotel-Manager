@@ -1,0 +1,45 @@
+@startuml
+' 2.4.2.1. Biểu đồ tuần tự chức năng đăng nhập và phân quyền — Hotel Manager (AuraStay)
+' Vẽ theo mẫu nhóm gửi (2.4.2.1). Các bước lấy ĐÚNG từ code thật (Controllers/Auth.php,
+' Core/Session.php, Core/Helper.php, Model/UserModel.php) — đối chiếu ngày 24/11/2026.
+' KHÁC MẪU: code thật KHÔNG có RateLimiter (không tự khóa sau N lần sai) — tài khoản
+' chỉ bị khóa khi Quản trị viên khóa thủ công (AdminUser). Vì vậy sơ đồ này KHÔNG vẽ
+' cột RateLimiter; ghi chú đỏ cuối hình nói rõ điều đó.
+title SƠ ĐỒ TUẦN TỰ: ĐĂNG NHẬP VÀ PHÂN QUYỀN\n<size:13>Kiểm tra CSRF, xác thực mật khẩu và khởi tạo phiên làm việc</size>
+skinparam backgroundColor white
+skinparam sequence {
+  LifeLineBorderColor #888888
+  ArrowColor #222222
+}
+autonumber
+participant "Người dùng" as User #EAF2FF
+participant "Trình duyệt" as Browser #E6F7F5
+participant "Auth\nController" as Auth #FFF6DB
+participant "UserModel/CSDL" as DB #E9F7E9
+participant "Session" as Sess #F2F2F2
+
+User -> Browser : Nhập email, mật khẩu và gửi biểu mẫu
+Browser -> Auth : POST /auth/login kèm CSRF token
+Auth -> Auth : Kiểm tra CSRF token\n(Helper::verifyCsrfToken)
+alt CSRF token không hợp lệ
+  Auth -> Browser : Flash lỗi CSRF, chuyển về trang đăng nhập
+else CSRF hợp lệ
+  Auth -> DB : findByEmail(email)
+  DB --> Auth : Trả về user\n(password_hash, role, status)
+  Auth -> Auth : verifyPassword + kiểm tra status
+  alt Sai mật khẩu hoặc không tìm thấy user
+    Auth -> Browser : Flash "Email hoặc mật khẩu không chính xác"
+  else Tài khoản bị khóa (status = locked)
+    Auth -> Browser : Flash "Tài khoản đang bị tạm khóa"
+  else Đăng nhập thành công
+    Auth -> Sess : loginUser(user): lưu auth_user,\nregenerate sessionID
+    Sess --> Auth : Phiên làm việc mới đã tạo
+    Auth -> Browser : Điều hướng theo vai trò\n(admin/staff → dashboard, customer → profile)
+    Browser -> User : Hiển thị trang Dashboard / Profile
+  end
+end
+note over User, Sess #FFECEC
+  <color:red>Tài khoản chỉ bị khóa khi Quản trị viên khóa thủ công (AdminUser).</color>
+  <color:red>Hệ thống chưa giới hạn số lần đăng nhập sai theo IP + email.</color>
+end note
+@enduml

@@ -1,0 +1,96 @@
+@startuml
+' 2.2. Biểu đồ Use Case tổng quát — Hệ thống Hotel Manager (AuraStay)
+' Kiểu vẽ: StarUML (actor hình người que, usecase hình oval xanh) như file mẫu của nhóm
+' Bố cục: Khách hàng (trái) | cột UC khách | Đăng nhập + CSDL (giữa) | cột UC quản trị | Lễ tân + Quản trị viên (phải)
+skinparam backgroundColor white
+skinparam usecase {
+  BackgroundColor #A9DCDF
+  BorderColor #1F6F7A
+  FontSize 13
+}
+skinparam actor {
+  FontSize 13
+}
+skinparam rectangle {
+  BorderColor black
+  FontSize 14
+}
+
+left to right direction
+
+actor "Khách hàng" as KH
+
+rectangle "HỆ THỐNG HOTEL MANAGER" {
+  together {
+    usecase "Đăng ký" as UC01
+    usecase "Tìm kiếm" as UC02
+    usecase "Lọc phòng" as UC03
+    usecase "Xem chi tiết phòng" as UC04
+    usecase "Đặt phòng" as UC05
+    usecase "Xác minh CCCD" as UC06
+    usecase "Thanh toán VNPay" as UC07
+    usecase "Đánh giá sau lưu trú" as UC08
+    usecase "Theo dõi đơn đặt phòng" as UC09
+    usecase "Xem lịch sử đặt phòng" as UC10
+  }
+  together {
+    usecase "Đăng nhập" as LOGIN
+    actor "CSDL" as DB
+  }
+  together {
+    usecase "Quản lý người dùng" as UC11
+    usecase "Quản lý phòng" as UC12
+    usecase "Quản lý loại phòng" as UC13
+    usecase "Quản lý khách sạn" as UC14
+    usecase "Quản lý đơn đặt phòng" as UC15
+    usecase "Quản lý Check-in/out" as UC16
+    usecase "Quản lý thanh toán" as UC17
+    usecase "Duyệt hồ sơ CCCD" as UC18
+    usecase "Kiểm duyệt đánh giá" as UC19
+    usecase "Báo cáo doanh thu" as UC20
+  }
+}
+
+actor "Lễ tân" as LT
+actor "Quản trị viên" as AD
+
+' --- Ép thứ tự cột trái -> giữa -> phải (đường ẩn, không vẽ) ---
+UC01 -[hidden]-> LOGIN
+LOGIN -[hidden]-> UC11
+UC11 -[hidden]-> AD
+UC11 -[hidden]-> LT
+
+' --- Liên kết thật: Khách hàng ---
+KH --> UC01
+KH --> UC02
+KH --> UC03
+KH --> UC04
+KH --> UC05
+KH --> UC06
+KH --> UC07
+KH --> UC08
+KH --> UC09
+KH --> UC10
+KH --> LOGIN
+
+' --- Liên kết thật: Lễ tân ---
+LT --> UC12
+LT --> UC15
+LT --> UC16
+LT --> UC18
+LT --> LOGIN
+
+' --- Liên kết thật: Quản trị viên ---
+AD --> UC11
+AD --> UC12
+AD --> UC13
+AD --> UC14
+AD --> UC15
+AD --> UC17
+AD --> UC19
+AD --> UC20
+AD --> LOGIN
+
+' --- Đăng nhập nối xuống CSDL ---
+LOGIN --> DB
+@enduml

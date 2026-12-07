@@ -1,0 +1,26 @@
+@startuml
+' 2.3.1. Use Case Đăng nhập — Hệ thống Hotel Manager (AuraStay)
+' Kiểu vẽ: StarUML như file mẫu của nhóm
+skinparam backgroundColor white
+skinparam usecase {
+  BackgroundColor #A9DCDF
+  BorderColor #1F6F7A
+  FontSize 14
+}
+skinparam actor {
+  FontSize 14
+}
+
+left to right direction
+
+actor "Khách hàng" as KH
+actor "Lễ tân" as LT
+actor "Quản trị viên" as AD
+usecase "Đăng nhập" as LOGIN
+actor "CSDL" as DB
+
+KH --> LOGIN
+LT --> LOGIN
+AD --> LOGIN
+LOGIN --> DB
+@enduml

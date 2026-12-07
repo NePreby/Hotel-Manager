@@ -20,7 +20,7 @@ class VNPay {
         $vnp_OrderType = 'billpayment';
         $vnp_Amount = (int)($amount * 100); // VNPay yêu cầu nhân 100 theo đơn vị đồng
         $vnp_Locale = 'vn';
-        $vnp_IpAddr = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
+        $vnp_IpAddr = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1'; if (!filter_var($vnp_IpAddr, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) { $vnp_IpAddr = '127.0.0.1'; }
         $vnp_CreateDate = date('YmdHis');
         // Link thanh toán hết hạn sau 15 phút (tránh đơn treo bị trả muộn sau khi phòng đã bán)
         $vnp_ExpireDate = date('YmdHis', strtotime('+15 minutes'));
